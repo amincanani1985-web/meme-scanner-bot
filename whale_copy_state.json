@@ -1,17 +1,17 @@
 {
-  "last_run": "2026-11-30T11:40:27Z",
+  "last_run": "2026-11-30T17:10:35Z",
   "last_scan": {
     "api_backoff_seconds_remaining": 0,
     "fetch_error_reasons": {},
     "fresh_profitable_wallet_buys": 0,
     "fresh_wallet_sells": 0,
     "new_closed_wallet_trades": 0,
-    "swaps_seen": 2,
+    "swaps_seen": 10,
     "wallets_attempted": 8,
     "wallets_selected": 8,
     "wallets_with_fetch_errors": 0
   },
-  "scan_count": 425,
+  "scan_count": 426,
   "version": 1,
   "wallet_cursor": 240,
   "wallets": {
@@ -8836,10 +8836,10 @@
       "trade_events": []
     },
     "38Wo8aavzczzrGvgd7HkFwbLXMYmRKctgVGzQHyhAgXv": {
-      "backfill_visits": 94,
+      "backfill_visits": 95,
       "closed_trades": [],
-      "history_cursor": "3nN9zFGZyt2PnhvMAypqFmcER3MKrDK5NKCKZEqMxtg93W7HvWNSLZKSJTq2g4HdmuA3MqmN1R4QJFDMh4zkYf8z",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "n3NpzLohmfGpAgtfc2yxyfb2tWiNNc1XvD5ekexQPkCAVLr2w7Tq9CDqnNAQMBKdStUjg82zgbuevFjTdZApvjg",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
@@ -22806,10 +22806,10 @@
       "seen_signatures": []
     },
     "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy": {
-      "backfill_visits": 72,
+      "backfill_visits": 73,
       "closed_trades": [],
-      "history_cursor": "5qg6QjNtBSTL3Jd8ANY8YtLsZ3753Zxfv6ymax9sGKV6Y9y9z5iqzjiRBzw9qN24fiyzJsv7Q8j5E5xUQ25gUkPN",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "5MAnp75KBjY99ErUyPZUKW1ZmD7LNv6cLf9L7eSjT2vqwp8y25GDZQm4o74yn76agyVVkEQKXtiXonRftkv7cbTj",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
@@ -22821,6 +22821,105 @@
       },
       "normalized_history_initialized": true,
       "normalized_swaps": [
+        {
+          "mint": "ETnDUNrEE6MB8tLkCVjCwD1eZnfHAnMgYW1TdcThpump",
+          "quote_amount": 4.150066401,
+          "quote_price_per_token": 1.5784527374306426e-07,
+          "quote_symbol": "SOL",
+          "side": "buy",
+          "signature": "2qFrgNbSQPPKrch5k9ANCJG4SyyVZWJcCaEWmkgtEytVXnYPKs8L7itxLxPSs8RvL3hJpm2pCD9ZVzfenmf5Xkk7",
+          "timestamp": 1791253066.0,
+          "token_amount": 26291990.267351,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "ETnDUNrEE6MB8tLkCVjCwD1eZnfHAnMgYW1TdcThpump",
+          "quote_amount": 0.082836315,
+          "quote_price_per_token": 2.2204099944409182e-07,
+          "quote_symbol": "SOL",
+          "side": "buy",
+          "signature": "38DfjA5sNgofMNRp4uZ7qLQxZWpWzZqKdVZH6rzQS7n5xdMmJkqzLEbLU9ZVV5LsEGBYRUDmgmcCXv346iEUirhb",
+          "timestamp": 1791253169.0,
+          "token_amount": 373067.655106,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "ETnDUNrEE6MB8tLkCVjCwD1eZnfHAnMgYW1TdcThpump",
+          "quote_amount": 0.082836315,
+          "quote_price_per_token": 2.2254718893545377e-07,
+          "quote_symbol": "SOL",
+          "side": "buy",
+          "signature": "4yDCTpvBcLMehA63QKNqdjBngzcBtz8KxiWBEftFfA1HFyPoVW2aWjp33SVLesnUGskRxBzDvK6mGtGzRRi6YTxg",
+          "timestamp": 1791253169.0,
+          "token_amount": 372219.102817,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "ETnDUNrEE6MB8tLkCVjCwD1eZnfHAnMgYW1TdcThpump",
+          "quote_amount": 0.082836315,
+          "quote_price_per_token": 2.241213660961448e-07,
+          "quote_symbol": "SOL",
+          "side": "buy",
+          "signature": "rj3MW7DvTVKqedXwfjEKX8QenAeJeEWk4YFTMN4dkKgxsGYmXNH8vijXtwe4Kmr3yQrMjuChnhM2H4es27zgbew",
+          "timestamp": 1791253170.0,
+          "token_amount": 369604.721062,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "ETnDUNrEE6MB8tLkCVjCwD1eZnfHAnMgYW1TdcThpump",
+          "quote_amount": 5.218568526,
+          "quote_price_per_token": 1.904108819930843e-07,
+          "quote_symbol": "SOL",
+          "side": "sell",
+          "signature": "3tiVgBvpEyLrWFFzsidxT6qHJ1TXff3gWuiM2e2b755zaWViuKzRKNJq1q3DqGYYm6oEYs2wRJMPj279ATy9toEi",
+          "timestamp": 1791253408.0,
+          "token_amount": 27406881.746336,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+          "quote_amount": 0.485524765,
+          "quote_price_per_token": 1.4297389527011708,
+          "quote_symbol": "SOL",
+          "side": "sell",
+          "signature": "sH3RpDmiprax8WJA4arg4P5g8nxpNdwX9Lk21iq3XnH72Tk7r9SnKMKYw8QgUAcbSZqZ1tjCQbugZzv6iYBK3Py",
+          "timestamp": 1791263531.0,
+          "token_amount": 0.3395898,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+          "quote_amount": 0.152416263,
+          "quote_price_per_token": 3.1439341849240514,
+          "quote_symbol": "SOL",
+          "side": "sell",
+          "signature": "4i63iqUVKeHN3C2N6hogwxcwcHUX15XGSuiiFBL2DEGphwhGc7bruFK8ks5nrssT5rRQC5o3yc4HpwzQt3dBHbWL",
+          "timestamp": 1791263536.0,
+          "token_amount": 0.04847947,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "7dGm8qYroPtjFWUcQSsRYAqeS4JRyZRxeawdHGwcpump",
+          "quote_amount": 0.414591112,
+          "quote_price_per_token": 2.9613650857142855e-08,
+          "quote_symbol": "SOL",
+          "side": "sell",
+          "signature": "2yaJtszTzfPavVLDCnHdnQVGXsvMCgcXsYN76cB1tqWyeAR65bnhyzvsYRa1hc47SgF6tkBuszrXuknZDqo1oaR9",
+          "timestamp": 1791263544.0,
+          "token_amount": 14000000.0,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
+        {
+          "mint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+          "quote_amount": 0.130874334,
+          "quote_price_per_token": 4.399498110097097,
+          "quote_symbol": "SOL",
+          "side": "sell",
+          "signature": "3Z3Y9V6kM7UyvcTK1K8DV9mjghNBUsTVNCrZRiJMNqeFNgp4UXPR1Y5TJh6pSEEJ5ePzzdw5itcLQQgXuYriPESq",
+          "timestamp": 1791263549.0,
+          "token_amount": 0.02974756,
+          "wallet": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy"
+        },
         {
           "mint": "3JaBGAQ9hndQwdUyGkD1i1DCtiCTEBoPVY7tuWdMariK",
           "quote_amount": 16.688918558,
@@ -27563,7 +27662,16 @@
         "2f5eiA8mE9MgY9CVohBxBaLNqyiAsxSmnuGfR2w3LizjPGpjL3enTDNjYoTqmyePvGoTGJfK4BXhDLpMUrrX4ppC",
         "5fqzByVZKPNynNvf9ENfwhepZiP1yCef7Uddu2guSRYGzmBYRxha46ioHf2j92s3CR57jsHxCU7oRqLMkK2Ksc7p",
         "3NSGujrVvJpqB36VqtF9ezECMQLWQgycZmH948UYp6AjU2qcVk9HBfsHHNw9yWnP7D6munbe3DMuMSNc3mJY6M9K",
-        "25hgAqXbFJWaKaPrQJB6sRgWn1gs3cPjMaAP5AXnfA9ber3W6oEvCT61GmfLtj6ohuhX693EKB6Hy3zJV1ezhDQs"
+        "25hgAqXbFJWaKaPrQJB6sRgWn1gs3cPjMaAP5AXnfA9ber3W6oEvCT61GmfLtj6ohuhX693EKB6Hy3zJV1ezhDQs",
+        "3Z3Y9V6kM7UyvcTK1K8DV9mjghNBUsTVNCrZRiJMNqeFNgp4UXPR1Y5TJh6pSEEJ5ePzzdw5itcLQQgXuYriPESq",
+        "2yaJtszTzfPavVLDCnHdnQVGXsvMCgcXsYN76cB1tqWyeAR65bnhyzvsYRa1hc47SgF6tkBuszrXuknZDqo1oaR9",
+        "4i63iqUVKeHN3C2N6hogwxcwcHUX15XGSuiiFBL2DEGphwhGc7bruFK8ks5nrssT5rRQC5o3yc4HpwzQt3dBHbWL",
+        "sH3RpDmiprax8WJA4arg4P5g8nxpNdwX9Lk21iq3XnH72Tk7r9SnKMKYw8QgUAcbSZqZ1tjCQbugZzv6iYBK3Py",
+        "3tiVgBvpEyLrWFFzsidxT6qHJ1TXff3gWuiM2e2b755zaWViuKzRKNJq1q3DqGYYm6oEYs2wRJMPj279ATy9toEi",
+        "rj3MW7DvTVKqedXwfjEKX8QenAeJeEWk4YFTMN4dkKgxsGYmXNH8vijXtwe4Kmr3yQrMjuChnhM2H4es27zgbew",
+        "4yDCTpvBcLMehA63QKNqdjBngzcBtz8KxiWBEftFfA1HFyPoVW2aWjp33SVLesnUGskRxBzDvK6mGtGzRRi6YTxg",
+        "38DfjA5sNgofMNRp4uZ7qLQxZWpWzZqKdVZH6rzQS7n5xdMmJkqzLEbLU9ZVV5LsEGBYRUDmgmcCXv346iEUirhb",
+        "2qFrgNbSQPPKrch5k9ANCJG4SyyVZWJcCaEWmkgtEytVXnYPKs8L7itxLxPSs8RvL3hJpm2pCD9ZVzfenmf5Xkk7"
       ]
     },
     "6sGtHKj2YHbZNsJQjk8Afo4sCVjqhJLuPW7Vt5mx8hcb": {
@@ -34017,10 +34125,10 @@
       "seen_signatures": []
     },
     "7fTREYp5bxYYemWMvdnSrdG2FeqppNUi8QUpSZsNe514": {
-      "backfill_visits": 65,
+      "backfill_visits": 66,
       "closed_trades": [],
-      "history_cursor": "5x1ucRHb7gseuWAN2K4h5YpVrzeK9URhMoM4vT89QrxXPBbmuLKvVtccdt8EQ4cL923CKxRgxyX5Rzbdoxqsu3DG",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "NkupgJKgbUub4iCDrsnvHaVhziNENVVd2pJwXiC2v4GfqEioUBx8iYuP32gXNXQXdCL9snovAqnACca8weobbE2",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
@@ -34649,10 +34757,10 @@
       ]
     },
     "8k1sAmVUjzaZkxqexeYkCPphjcQobYugQeGmCyvKtHNG": {
-      "backfill_visits": 65,
+      "backfill_visits": 66,
       "closed_trades": [],
-      "history_cursor": "27nVEncLHo4q1BHvEt9AVFT7cF31fv3dX1i8jTkmGHybqAA225U2N4ze6xGAxbBDYbMQEZRxVktv5hWAKxNShVZp",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "4ZBzfH4NqxZPXrgu66LBCSdutV4JAZjUSHJnCSqqWn6zNbVZNiFnDkJeVQCkAKFxG3JCYp8cYACbLuCLJcduNFN8",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
@@ -34664,6 +34772,17 @@
       },
       "normalized_history_initialized": true,
       "normalized_swaps": [
+        {
+          "mint": "6VsnbKz6erJRTPiiD34Msq7eWmmgZHDnh4Bxan4MpGjm",
+          "quote_amount": 0.944733113,
+          "quote_price_per_token": 4.306974693290157e-06,
+          "quote_symbol": "SOL",
+          "side": "buy",
+          "signature": "5G9ZTf1gzM4zWaRGrHCr2JFm4D2zBSqkUZ93GGBxdN2ax4ejJdeHz8dUzifvZiUjdbJjqRr5KwKBSzoqHdAkxjn4",
+          "timestamp": 1792146420.0,
+          "token_amount": 219349.58533,
+          "wallet": "8k1sAmVUjzaZkxqexeYkCPphjcQobYugQeGmCyvKtHNG"
+        },
         {
           "mint": "HbXn9Lcug7KrXxLr6TrKFe1pymCmqbVb3kbP9N1Kpump",
           "quote_amount": 0.722563631,
@@ -34858,7 +34977,8 @@
         "4maLyxHeoNKFYW2RWn9kdEPZpze7VAZ7e7bAr92X2i7oxG7LagKKL9TMyh1iNoj9N4sibTqfftNDEAMk2Kd2EhkB",
         "4uGYG5D2VcLN8kwD4knnQqZQBqCBybyhtBT4ueEgumNcYK9868Tm1PEet3QuzioZvJ4GHEAXrbWCsF6Gi6NrqYrW",
         "5K2W9WGo2J6ghdsqwnxFUNQqzwAvm1kRD773icm5zgEjK4opmtNZEfLBEoVDLqPFX8TEfShh6eNecmsvm7EiuHoL",
-        "261oMiLxgw8mgbgyhZHkyMVJRzrBFjKnZRupQb3rneQ99Sj3CTDy5WdwC1vDPp4iDAD1BKhLE1yfqs76TaufGomT"
+        "261oMiLxgw8mgbgyhZHkyMVJRzrBFjKnZRupQb3rneQ99Sj3CTDy5WdwC1vDPp4iDAD1BKhLE1yfqs76TaufGomT",
+        "5G9ZTf1gzM4zWaRGrHCr2JFm4D2zBSqkUZ93GGBxdN2ax4ejJdeHz8dUzifvZiUjdbJjqRr5KwKBSzoqHdAkxjn4"
       ]
     },
     "8rtyuY3XQKXFaZbs2a35yQBbdLWbkhR5Aed4GaJHe2v5": {
@@ -35011,10 +35131,10 @@
       "seen_signatures": []
     },
     "9XnpQAxHFGWBFYsHxNBG1TFC19Ey6N79bwgKLHKhnhsg": {
-      "backfill_visits": 48,
+      "backfill_visits": 49,
       "closed_trades": [],
-      "history_cursor": "4pcAtXmSonU5J4z5WZ2v5Aw3WDLJZvncj5cXzjnn4yEbtzaicitnHk2mgHyeNSNN88wmSwCjXawntFsTdameicH7",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "5QWQx6w8n7hVMD8FTcjJ8qV244SCrTLfsZyACmb2FZPAxtkHu6xNoAsA2xXG4JQDLGSUw52TJX6o79EYSLPdEuBi",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
@@ -35030,10 +35150,10 @@
       "seen_signatures": []
     },
     "9h4ES8GoqyFHHtHYt7XMSVmpaEyEqEW2DV6PsUxcHz6U": {
-      "backfill_visits": 48,
+      "backfill_visits": 49,
       "closed_trades": [],
-      "history_cursor": "3TeoHpgTJJSVs5PzX463GsJRQbUaYk18WsGQ99UjN2AzPsy5uBzp43VGJzH7UngDkPoiJ68Zv589Gp5jYQrjLFjD",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "2NeSR6mArqTTUfNJxn1795FQ4Fiim1FiFHHUr2yUgKsDfuvhMFuGGvSR7X9FDZwnLiGKogjn7smt6yqqaawmKn3w",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
@@ -35085,10 +35205,10 @@
       "trade_events": []
     },
     "9ovWzTL7wE7mSc6HQWEjHixzXrx9riMnLFCyvnS1fWw9": {
-      "backfill_visits": 2,
+      "backfill_visits": 3,
       "closed_trades": [],
-      "history_cursor": "2UcmPym9QifoqgoJu41csd8UMsb3SH116uKZYaWajLJYXwZtYux186nZ3V7QK7mz4te2Msrywr6WFeVp51fTnKh8",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "21tsybmYQovznktEanWyqsUaTrbSUg2J7XCu2AxyD228vjSkMgPKR6mo2KBkSmtJXiHQkSvGEfxvaSikuszcNtwG",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
@@ -37930,10 +38050,10 @@
       "seen_signatures": []
     },
     "FZWxV7C4JKKe3wX54MM6QpcVAHtyGrtnPFmihysWfiDB": {
-      "backfill_visits": 410,
+      "backfill_visits": 411,
       "closed_trades": [],
-      "history_cursor": "exXLD9NXs7Kf6NQSDPfxm2CXkiLZJK3PdmfZF4cKCuoSRePjntyn5iojiyNXwRr3CjfYcwmQF3R1etfM8saavFx",
-      "last_processed_at": 1796038827.7612278,
+      "history_cursor": "51d9jJ9JkHCndWiUonW5w9SL7TZyXNRm1eonVoQ9UmGqRBoqLS5RY8gh8UUQ6VYNuMpZrnMLKt4fF6LxjaGHcFqP",
+      "last_processed_at": 1796058635.7385309,
       "legacy_baseline_closed_trades": [],
       "metrics": {
         "closed_trades": 0,
