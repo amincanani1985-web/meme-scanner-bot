@@ -10,6 +10,7 @@ import csv
 import io
 import json
 import os
+import threading
 import requests
 from memeswap_research import fetch_token_profile as fetch_memeswap_token_profile
 from memeswap_research import is_enabled as memeswap_research_enabled
@@ -1776,12 +1777,23 @@ def load_state():
 
 
 def save_state(state):
-    """Atomically save state to disk to avoid partial JSON writes."""
+    """Atomically save state with a temporary file unique to each writer."""
     import json
     path = Path("state.json")
-    temp_path = path.with_suffix(".json.tmp")
-    temp_path.write_text(json.dumps(normalize_state(state), indent=2) + "\n", encoding="utf-8")
-    temp_path.replace(path)
+    temp_path = path.with_name(
+        f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+    )
+    try:
+        payload = json.dumps(normalize_state(state), indent=2, allow_nan=False) + "\n"
+        temp_path.write_text(payload, encoding="utf-8")
+        with temp_path.open("rb") as handle:
+            os.fsync(handle.fileno())
+        os.replace(temp_path, path)
+    finally:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 # ============================================================================
