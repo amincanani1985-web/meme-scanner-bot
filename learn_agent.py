@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Adaptive bounded strategy-learning engine with walk-forward validation and rollback."""
-import csv, json, math
+import csv, json, math, os, threading
 from pathlib import Path
 from statistics import median
 
@@ -206,7 +206,22 @@ def run(state_path="state.json",observations_path="strategy_observations.csv",ap
     obs=load_observations(observations_path)
     state=json.loads(Path(state_path).read_text()) if Path(state_path).exists() else {"trade_count":0}
     updated=adaptive_update_state(state,obs)
-    if apply: Path(state_path).write_text(json.dumps(updated,indent=2)+"\n")
+    if apply:
+        target = Path(state_path)
+        temporary = target.with_name(
+            f".{target.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+        )
+        try:
+            payload = json.dumps(updated, indent=2, allow_nan=False) + "\n"
+            temporary.write_text(payload, encoding="utf-8")
+            with temporary.open("rb") as handle:
+                os.fsync(handle.fileno())
+            os.replace(temporary, target)
+        finally:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
     return {"observations":len(obs),"strategy":updated.get("strategy",{}),"applied":apply}
 
 if __name__=="__main__":
