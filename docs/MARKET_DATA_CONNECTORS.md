@@ -34,3 +34,18 @@ The first version is deliberately bounded to five mints, twenty recent Birdeye t
 ## Verification limits
 
 CI tests mock provider responses and verify normalization and failure isolation; they do not prove that external credentials are valid or that a paid provider plan exposes a given endpoint. Real provider connectivity is only verified in a scheduled run with credentials configured.
+
+
+## Historical open-source research dataset: SolRPDS
+
+The repository includes `solrpds_research.py`, a read-only importer for the public [SolRPDS](https://github.com/maikaisogawa/SolRPDS) dataset. It uses a pinned upstream commit and the upstream CC BY 4.0 attribution. The importer downloads the 2021, 2022, 2023, and January-November 2024 CSV snapshots, keeps the latest observed row per pool + mint, and exports per-mint liquidity behavior features to JSONL.
+
+Run manually:
+
+```bash
+python solrpds_research.py --years 2021 2022 2023 2024
+```
+
+The raw source files are cached under `.cache/solrpds/`; generated features are written to `data/research/solrpds_features.jsonl`. Neither is committed by the workflow. A manually triggered GitHub Actions workflow publishes the feature file as a downloadable artifact.
+
+**Research boundary:** SolRPDS is historical and does not provide a verified per-mint rug-pull label in the imported schema. Inactivity and liquidity-removal ratios are features, not ground truth. These features are not connected to live entry scoring or automatic training until they are joined to independently observed, time-aligned outcomes and validated out of sample. No live trading authorization is created.
