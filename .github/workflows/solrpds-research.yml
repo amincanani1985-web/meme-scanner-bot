@@ -1,0 +1,34 @@
+name: SolRPDS historical research
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "solrpds_research.py"
+      - "tests/test_solrpds_research.py"
+      - ".github/workflows/solrpds-research.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-solrpds-features:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Download pinned public dataset and extract research features
+        run: python solrpds_research.py --years 2021 2022 2023 2024 --output data/research/solrpds_features.jsonl
+      - name: Publish research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solrpds-liquidity-features
+          path: data/research/solrpds_features.jsonl
+          if-no-files-found: error
+          retention-days: 30
