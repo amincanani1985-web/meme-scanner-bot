@@ -1831,5 +1831,25 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         self.assertIsNone(selected)
 
 
+    def test_run_cycle_clears_batch_miss_cache_between_cycles(self):
+        state = {
+            "profit_lock_active": True,
+            "positions": [],
+            "shadow_positions": [],
+            "equity": 1000.0,
+        }
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(
+            scanner, "BATCH_MISS_CACHE", {"mint-missed-last-cycle"}
+        ), patch.object(scanner, "normalize_state", return_value=state), patch.object(
+            scanner, "normalize_legacy_strategy_baseline", side_effect=lambda value: value
+        ), patch.object(scanner, "reconcile_learning_from_trade_log"), patch.object(
+            scanner, "manage_open_positions"
+        ), patch.object(scanner, "manage_shadow_positions"), patch.object(
+            scanner, "save_state"
+        ), patch.object(scanner, "log"):
+            scanner.run_cycle(state=state)
+            self.assertEqual(scanner.BATCH_MISS_CACHE, set())
+
+
 if __name__ == "__main__":
     unittest.main()
