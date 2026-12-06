@@ -1795,5 +1795,41 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         self.assertIsNone(selected)
 
 
+    def test_batch_miss_falls_back_to_single_mint_endpoint(self):
+        requested = "target-mint"
+        correct = self._pair(requested, "wrapped-sol", 20000, 0.0004)
+        batch_response = Mock()
+        batch_response.json.return_value = []
+        batch_response.raise_for_status.return_value = None
+        single_response = Mock()
+        single_response.json.return_value = [correct]
+        single_response.raise_for_status.return_value = None
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(
+            scanner.requests, "get", side_effect=[batch_response, single_response]
+        ) as get:
+            batch = scanner.fetch_dex_pairs([requested])
+            self.assertIsNone(batch[requested])
+            selected = scanner.fetch_dex_pair(requested)
+        self.assertEqual(selected["baseToken"]["address"], requested)
+        self.assertEqual(selected["priceUsd"], "0.0004")
+        self.assertEqual(get.call_count, 2)
+
+    def test_batch_miss_fallback_still_rejects_quote_side_pair(self):
+        requested = "target-mint"
+        wrong_quote_pair = self._pair("other-token", requested, 900000, 42.0)
+        batch_response = Mock()
+        batch_response.json.return_value = []
+        batch_response.raise_for_status.return_value = None
+        single_response = Mock()
+        single_response.json.return_value = [wrong_quote_pair]
+        single_response.raise_for_status.return_value = None
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(
+            scanner.requests, "get", side_effect=[batch_response, single_response]
+        ):
+            scanner.fetch_dex_pairs([requested])
+            selected = scanner.fetch_dex_pair(requested)
+        self.assertIsNone(selected)
+
+
 if __name__ == "__main__":
     unittest.main()
