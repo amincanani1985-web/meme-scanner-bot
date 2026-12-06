@@ -1874,6 +1874,7 @@ def run_cycle(state=None, require_whale_accumulation=False, research_shadow=True
     # Clear between cycles, then share each fresh pair response between shadow and
     # strategy evaluation so the same token is not fetched/scored twice inconsistently.
     PAIR_CACHE.clear()
+    BATCH_MISS_CACHE.clear()
     state = normalize_state(state if state is not None else load_state())
     state = normalize_legacy_strategy_baseline(state)
     reconcile_learning_from_trade_log(state)
