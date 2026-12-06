@@ -24,6 +24,8 @@ DEXSCREENER_TOKEN_PROFILES_URL = "https://api.dexscreener.com/token-profiles/lat
 DEXSCREENER_RECENT_PROFILES_URL = "https://api.dexscreener.com/token-profiles/recent-updates/v1"
 DEXSCREENER_TOKEN_BATCH_URL = "https://api.dexscreener.com/tokens/v1/solana/{}"
 PAIR_CACHE = {}
+# Mints absent from a successful batch response get one individual endpoint fallback.
+BATCH_MISS_CACHE = set()
 DEXSCREENER_SEARCH_URL = "https://api.dexscreener.com/latest/dex/search"
 DISCOVERY_SEARCH_TERMS = (
     "BONK", "WIF", "POPCAT", "MEW", "PONKE", "BOME", "FARTCOIN", "GOAT",
@@ -850,6 +852,10 @@ def fetch_dex_pair(mint):
         return None
     if mint in PAIR_CACHE:
         return PAIR_CACHE[mint]
+    # The batch endpoint can omit a mint even when the per-token endpoint knows
+    # about a pool. Give that mint one targeted fallback request before treating
+    # it as unavailable for this cycle.
+    BATCH_MISS_CACHE.discard(mint)
     try:
         response = requests.get(DEXSCREENER_TOKEN_PAIRS_URL.format(mint), timeout=HTTP_TIMEOUT_SECONDS)
         response.raise_for_status()
@@ -887,7 +893,7 @@ def fetch_dex_pairs(mints):
     as unavailable for this cycle; a failed batch leaves them eligible for fallback.
     """
     unique = list(dict.fromkeys(mint for mint in mints if isinstance(mint, str) and mint))
-    missing = [mint for mint in unique if mint not in PAIR_CACHE]
+    missing = [mint for mint in unique if mint not in PAIR_CACHE and mint not in BATCH_MISS_CACHE]
     for offset in range(0, len(missing), 30):
         chunk = missing[offset:offset + 30]
         try:
@@ -916,7 +922,13 @@ def fetch_dex_pairs(mints):
             if previous is None or liquidity > float(previous["liquidity"]["usd"]):
                 best[address] = pair
         for mint in chunk:
-            PAIR_CACHE[mint] = best.get(mint)
+            if mint in best:
+                PAIR_CACHE[mint] = best[mint]
+                BATCH_MISS_CACHE.discard(mint)
+            else:
+                # Do not cache a batch miss as a definitive no-pair result:
+                # fetch_dex_pair will try the documented single-mint endpoint.
+                BATCH_MISS_CACHE.add(mint)
 
     return {mint: PAIR_CACHE.get(mint) for mint in unique}
 
