@@ -42,12 +42,31 @@ class SolRPDSResearchTests(unittest.TestCase):
     def test_ignores_invalid_rows_and_non_finite_amounts(self):
         rows = [
             {"MINT": "", "TOTAL_ADDED_LIQUIDITY": "10"},
-            {"MINT": "mint-a", "TOTAL_ADDED_LIQUIDITY": "NaN",
-             "TOTAL_REMOVED_LIQUIDITY": "Infinity", "INACTIVITY_STATUS": "Unknown"},
+            {"LIQUIDITY_POOL_ADDRESS": "pool-a", "MINT": "mint-a",
+             "TOTAL_ADDED_LIQUIDITY": "NaN", "TOTAL_REMOVED_LIQUIDITY": "Infinity",
+             "LAST_POOL_ACTIVITY_TIMESTAMP": "2024-01-01 00:00:00",
+             "INACTIVITY_STATUS": "Unknown"},
         ]
         features = solrpds_research.aggregate_rows(rows)
         self.assertEqual(features["mint-a"]["liquidity_added_token_units"], 0.0)
         self.assertEqual(features["mint-a"]["liquidity_removed_token_units"], 0.0)
+        self.assertIsNone(features["mint-a"]["inactive_pool_share"])
+
+
+    def test_uses_latest_snapshot_for_each_pool_and_mint(self):
+        rows = [
+            {"LIQUIDITY_POOL_ADDRESS": "pool-a", "MINT": "mint-a",
+             "TOTAL_ADDED_LIQUIDITY": "100", "TOTAL_REMOVED_LIQUIDITY": "10",
+             "LAST_POOL_ACTIVITY_TIMESTAMP": "2024-01-01 00:00:00",
+             "INACTIVITY_STATUS": "Inactive"},
+            {"LIQUIDITY_POOL_ADDRESS": "pool-a", "MINT": "mint-a",
+             "TOTAL_ADDED_LIQUIDITY": "200", "TOTAL_REMOVED_LIQUIDITY": "50",
+             "LAST_POOL_ACTIVITY_TIMESTAMP": "2024-01-02 00:00:00",
+             "INACTIVITY_STATUS": "Active"},
+        ]
+        features = solrpds_research.aggregate_rows(rows)
+        self.assertEqual(features["mint-a"]["pool_count"], 1)
+        self.assertEqual(features["mint-a"]["liquidity_added_token_units"], 200.0)
         self.assertEqual(features["mint-a"]["inactive_pool_share"], 0.0)
 
     def test_csv_parser_requires_expected_columns(self):
