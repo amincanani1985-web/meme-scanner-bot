@@ -2,6 +2,12 @@ name: SolRPDS historical research
 
 on:
   workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "solrpds_research.py"
+      - "tests/test_solrpds_research.py"
+      - ".github/workflows/solrpds-research.yml"
 
 permissions:
   contents: read
