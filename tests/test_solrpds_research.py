@@ -36,7 +36,7 @@ class SolRPDSResearchTests(unittest.TestCase):
         self.assertEqual(mint_a["liquidity_removed_token_units"], 110.0)
         self.assertAlmostEqual(mint_a["removed_to_added_ratio"], 0.275)
         self.assertEqual(mint_a["inactive_pool_share"], 0.5)
-        self.assertNotIn("label", mint_a)
+        self.assertIsNone(mint_a["label"])
         self.assertEqual(features["mint-b"]["pool_count"], 1)
 
     def test_ignores_invalid_rows_and_non_finite_amounts(self):
