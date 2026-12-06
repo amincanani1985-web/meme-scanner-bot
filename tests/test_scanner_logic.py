@@ -1755,7 +1755,7 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         response = Mock()
         response.json.return_value = {"pairs": [wrong_but_more_liquid, correct]}
         response.raise_for_status.return_value = None
-        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner.requests, "get", return_value=response):
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner, "BATCH_MISS_CACHE", set()), patch.object(scanner.requests, "get", return_value=response):
             selected = scanner.fetch_dex_pair(requested)
         self.assertEqual(selected["baseToken"]["address"], requested)
         self.assertEqual(selected["priceUsd"], "0.0004")
@@ -1766,7 +1766,7 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         response = Mock()
         response.json.return_value = [correct]
         response.raise_for_status.return_value = None
-        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner.requests, "get", return_value=response):
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner, "BATCH_MISS_CACHE", set()), patch.object(scanner.requests, "get", return_value=response):
             selected = scanner.fetch_dex_pair(requested)
         self.assertEqual(selected["baseToken"]["address"], requested)
         self.assertEqual(selected["priceUsd"], "0.0004")
@@ -1779,7 +1779,7 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         response = Mock()
         response.json.return_value = [wrong_quote_pair, correct_base_pair]
         response.raise_for_status.return_value = None
-        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner.requests, "get", return_value=response):
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner, "BATCH_MISS_CACHE", set()), patch.object(scanner.requests, "get", return_value=response):
             selected = scanner.fetch_dex_pairs([requested])[requested]
         self.assertEqual(selected["baseToken"]["address"], requested)
         self.assertEqual(selected["priceUsd"], "0.0004")
@@ -1790,7 +1790,7 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         response = Mock()
         response.json.return_value = [quote_only_pair]
         response.raise_for_status.return_value = None
-        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner.requests, "get", return_value=response):
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner, "BATCH_MISS_CACHE", set()), patch.object(scanner.requests, "get", return_value=response):
             selected = scanner.fetch_dex_pairs([requested])[requested]
         self.assertIsNone(selected)
 
@@ -1804,7 +1804,7 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         single_response = Mock()
         single_response.json.return_value = [correct]
         single_response.raise_for_status.return_value = None
-        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner, "BATCH_MISS_CACHE", set()), patch.object(
             scanner.requests, "get", side_effect=[batch_response, single_response]
         ) as get:
             batch = scanner.fetch_dex_pairs([requested])
@@ -1823,7 +1823,7 @@ class DexScreenerMintAttributionTests(unittest.TestCase):
         single_response = Mock()
         single_response.json.return_value = [wrong_quote_pair]
         single_response.raise_for_status.return_value = None
-        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(
+        with patch.object(scanner, "PAIR_CACHE", {}), patch.object(scanner, "BATCH_MISS_CACHE", set()), patch.object(
             scanner.requests, "get", side_effect=[batch_response, single_response]
         ):
             scanner.fetch_dex_pairs([requested])
