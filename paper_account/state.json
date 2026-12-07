@@ -11,1132 +11,485 @@
   },
   "positions": {},
   "shadow_positions": {
-    "5pw5jABqGauY2eM34yij1UxvX2r1HGtkqyWRuZF9pump": {
-      "symbol": "FEPE",
-      "entry_price": 3.387055e-05,
-      "entry_time": 1796590792.872927,
-      "entry_liquidity": 11597.2,
-      "peak_price": 3.547e-05,
-      "signal_score": 41.097,
-      "trailing_armed": false,
-      "components": {
-        "momentum": -4.4030000000000005,
-        "hourly_bonus": -10.528,
-        "short_term_bonus": 6.125,
-        "buy_pressure": -4.5,
-        "momentum_m5_pct": -3.25,
-        "momentum_h1_pct": -26.32,
-        "buy_sell_ratio": 0.25,
-        "liquidity_usd": 11597.2,
-        "volume_h1_usd": 4144.23,
-        "market_cap_usd": 33341.0,
-        "liquidity_to_mcap_ratio": 0.3478359977205243
-      },
-      "prospective_entry_filters": [
-        "score_band_35_50_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590792.872927,
-          "price_usd": 3.337e-05,
-          "liquidity_usd": 11597.2
-        },
-        {
-          "timestamp": 1796590824.9520614,
-          "price_usd": 3.349e-05,
-          "liquidity_usd": 11619.42
-        },
-        {
-          "timestamp": 1796590855.3989768,
-          "price_usd": 3.453e-05,
-          "liquidity_usd": 11817.34
-        },
-        {
-          "timestamp": 1796590886.0193062,
-          "price_usd": 3.453e-05,
-          "liquidity_usd": 11817.34
-        },
-        {
-          "timestamp": 1796590916.2785006,
-          "price_usd": 3.507e-05,
-          "liquidity_usd": 11917.77
-        },
-        {
-          "timestamp": 1796590946.611522,
-          "price_usd": 3.406e-05,
-          "liquidity_usd": 11730.01
-        },
-        {
-          "timestamp": 1796590976.8799222,
-          "price_usd": 3.406e-05,
-          "liquidity_usd": 11730.01
-        },
-        {
-          "timestamp": 1796591007.1749117,
-          "price_usd": 3.547e-05,
-          "liquidity_usd": 11995.35
-        },
-        {
-          "timestamp": 1796591037.4426115,
-          "price_usd": 3.535e-05,
-          "liquidity_usd": 11959.37
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "3D4uB96U3ieoC6VcscDDSq1LmikkgsiRqujfNYvhpump": {
-      "symbol": "LAURA",
-      "entry_price": 0.00030054149999999993,
-      "entry_time": 1796590793.4994144,
-      "entry_liquidity": 47805.08,
-      "peak_price": 0.000304,
-      "signal_score": 67.31189295039165,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 15.385,
-        "hourly_bonus": 20.0,
-        "short_term_bonus": -4.615,
-        "buy_pressure": 1.9268929503916445,
-        "momentum_m5_pct": -10.41,
-        "momentum_h1_pct": 117.0,
-        "buy_sell_ratio": 1.321148825065274,
-        "liquidity_usd": 47805.08,
-        "volume_h1_usd": 985295.19,
-        "market_cap_usd": 296171.0,
-        "liquidity_to_mcap_ratio": 0.16141040142350196
-      },
-      "prospective_entry_filters": [
-        "score_band_60_70_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590793.4994144,
-          "price_usd": 0.0002961,
-          "liquidity_usd": 47805.08
-        },
-        {
-          "timestamp": 1796590824.9520712,
-          "price_usd": 0.000304,
-          "liquidity_usd": 48483.44
-        },
-        {
-          "timestamp": 1796590855.3989909,
-          "price_usd": 0.0002883,
-          "liquidity_usd": 47456.55
-        },
-        {
-          "timestamp": 1796590886.0193183,
-          "price_usd": 0.0002618,
-          "liquidity_usd": 45217.15
-        },
-        {
-          "timestamp": 1796590916.2785134,
-          "price_usd": 0.00027,
-          "liquidity_usd": 45988.74
-        },
-        {
-          "timestamp": 1796590946.6115367,
-          "price_usd": 0.0002576,
-          "liquidity_usd": 44939.8
-        },
-        {
-          "timestamp": 1796590976.879933,
-          "price_usd": 0.0002572,
-          "liquidity_usd": 44944.78
-        },
-        {
-          "timestamp": 1796591007.174923,
-          "price_usd": 0.0002601,
-          "liquidity_usd": 45281.37
-        },
-        {
-          "timestamp": 1796591037.4426224,
-          "price_usd": 0.0002431,
-          "liquidity_usd": 43804.5
-        }
-      ],
-      "liquidity_drain_hits": 0,
-      "benchmark_exit_reason": "hard_stop_loss",
-      "benchmark_exit_timestamp": 1796590886.0193183,
-      "benchmark_exit_price_usd": 0.0002618,
-      "benchmark_exit_liquidity_usd": 45217.15,
-      "benchmark_exit_after_slippage_pnl_pct": -14.63275454471343
-    },
-    "7onpTdBZTq6JTe6VnXaEe84xdqfhZphbCDphsYo5orYz": {
-      "symbol": "Tolean",
-      "entry_price": 2.36698e-06,
-      "entry_time": 1796590793.8426154,
-      "entry_liquidity": 2106.42,
-      "peak_price": 2.36698e-06,
-      "signal_score": 31.332,
-      "trailing_armed": false,
-      "components": {
-        "momentum": -12.668,
-        "hourly_bonus": -20.0,
-        "short_term_bonus": 7.332,
-        "buy_pressure": -6.0,
-        "momentum_m5_pct": -0.89,
-        "momentum_h1_pct": -50.1,
-        "buy_sell_ratio": 0.0,
-        "liquidity_usd": 2106.42,
-        "volume_h1_usd": 1036.65,
-        "market_cap_usd": 2333.0,
-        "liquidity_to_mcap_ratio": 0.9028804114873553
-      },
-      "prospective_entry_filters": [],
-      "price_history": [
-        {
-          "timestamp": 1796590793.8426154,
-          "price_usd": 2.332e-06,
-          "liquidity_usd": 2106.42
-        },
-        {
-          "timestamp": 1796590824.9520752,
-          "price_usd": 2.332e-06,
-          "liquidity_usd": 2106.42
-        },
-        {
-          "timestamp": 1796590855.398996,
-          "price_usd": 2.332e-06,
-          "liquidity_usd": 2106.42
-        },
-        {
-          "timestamp": 1796590886.0299668,
-          "price_usd": 2.332e-06,
-          "liquidity_usd": 2106.42
-        },
-        {
-          "timestamp": 1796590916.2785182,
-          "price_usd": 2.261e-06,
-          "liquidity_usd": 2059.98
-        },
-        {
-          "timestamp": 1796590946.611541,
-          "price_usd": 2.261e-06,
-          "liquidity_usd": 2059.62
-        },
-        {
-          "timestamp": 1796590976.8799365,
-          "price_usd": 2.261e-06,
-          "liquidity_usd": 2059.62
-        },
-        {
-          "timestamp": 1796591007.1749268,
-          "price_usd": 2.261e-06,
-          "liquidity_usd": 2059.62
-        },
-        {
-          "timestamp": 1796591037.4426265,
-          "price_usd": 2.261e-06,
-          "liquidity_usd": 2059.62
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "HaCBNGr9qRwopKTVp5vdY4ZpL1pPc87wvS9Nsmgkpump": {
-      "symbol": "Dopameme",
-      "entry_price": 1.7691449999999998e-05,
-      "entry_time": 1796590794.1331136,
-      "entry_liquidity": 7711.09,
-      "peak_price": 1.7691449999999998e-05,
-      "signal_score": 50.224000000000004,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 0.2240000000000002,
-        "hourly_bonus": -8.308,
-        "short_term_bonus": 8.532,
-        "buy_pressure": 0.0,
-        "momentum_m5_pct": 0.11,
-        "momentum_h1_pct": -20.77,
-        "buy_sell_ratio": 1.0,
-        "liquidity_usd": 7711.09,
-        "volume_h1_usd": 1148.49,
-        "market_cap_usd": 17406.0,
-        "liquidity_to_mcap_ratio": 0.44301332873721705
-      },
-      "prospective_entry_filters": [
-        "score_band_50_60_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.1331136,
-          "price_usd": 1.743e-05,
-          "liquidity_usd": 7711.09
-        },
-        {
-          "timestamp": 1796590824.9520783,
-          "price_usd": 1.743e-05,
-          "liquidity_usd": 7711.09
-        },
-        {
-          "timestamp": 1796590855.3989995,
-          "price_usd": 1.743e-05,
-          "liquidity_usd": 7711.09
-        },
-        {
-          "timestamp": 1796590886.029979,
-          "price_usd": 1.743e-05,
-          "liquidity_usd": 7711.09
-        },
-        {
-          "timestamp": 1796590916.2785215,
-          "price_usd": 1.751e-05,
-          "liquidity_usd": 7746.75
-        },
-        {
-          "timestamp": 1796590946.6115453,
-          "price_usd": 1.751e-05,
-          "liquidity_usd": 7746.75
-        },
-        {
-          "timestamp": 1796590976.87994,
-          "price_usd": 1.751e-05,
-          "liquidity_usd": 7746.75
-        },
-        {
-          "timestamp": 1796591007.17493,
-          "price_usd": 1.751e-05,
-          "liquidity_usd": 7746.75
-        },
-        {
-          "timestamp": 1796591037.44263,
-          "price_usd": 1.751e-05,
-          "liquidity_usd": 7746.75
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "ENJWvWhje5rgKTpuQQZQq1zQG8QKVmr7mWbZSH6npump": {
-      "symbol": "DOOM",
-      "entry_price": 3.86715e-05,
-      "entry_time": 1796590794.133179,
-      "entry_liquidity": 12622.16,
-      "peak_price": 4.07e-05,
-      "signal_score": 77.79599999999999,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 27.796,
-        "hourly_bonus": 19.216,
-        "short_term_bonus": 8.58,
-        "buy_pressure": 0.0,
-        "momentum_m5_pct": 0.15,
-        "momentum_h1_pct": 48.04,
-        "buy_sell_ratio": 1.0,
-        "liquidity_usd": 12622.16,
-        "volume_h1_usd": 185706.27,
-        "market_cap_usd": 38104.0,
-        "liquidity_to_mcap_ratio": 0.33125551123241653
-      },
-      "prospective_entry_filters": [
-        "score_band_70_80_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.133179,
-          "price_usd": 3.81e-05,
-          "liquidity_usd": 12622.16
-        },
-        {
-          "timestamp": 1796590824.9520812,
-          "price_usd": 4.07e-05,
-          "liquidity_usd": 13077.04
-        },
-        {
-          "timestamp": 1796590855.3990028,
-          "price_usd": 3.35e-05,
-          "liquidity_usd": 11832.6
-        },
-        {
-          "timestamp": 1796590886.029984,
-          "price_usd": 3.03e-05,
-          "liquidity_usd": 11240.06
-        },
-        {
-          "timestamp": 1796590916.2785244,
-          "price_usd": 2.675e-05,
-          "liquidity_usd": 10567.47
-        },
-        {
-          "timestamp": 1796590946.611549,
-          "price_usd": 2.533e-05,
-          "liquidity_usd": 10280.27
-        },
-        {
-          "timestamp": 1796590976.8799424,
-          "price_usd": 2.171e-05,
-          "liquidity_usd": 9495.74
-        },
-        {
-          "timestamp": 1796591007.174933,
-          "price_usd": 2.649e-05,
-          "liquidity_usd": 10563.46
-        },
-        {
-          "timestamp": 1796591037.4426332,
-          "price_usd": 2.646e-05,
-          "liquidity_usd": 10553.72
-        }
-      ],
-      "liquidity_drain_hits": 0,
-      "benchmark_exit_reason": "hard_stop_loss",
-      "benchmark_exit_timestamp": 1796590855.3990028,
-      "benchmark_exit_price_usd": 3.35e-05,
-      "benchmark_exit_liquidity_usd": 11832.6,
-      "benchmark_exit_after_slippage_pnl_pct": -15.105439406281098
-    },
-    "FZn8YubMe7q8GKQGB4SKr4gPxYczi2v7asu4sxnWpump": {
-      "symbol": "NYSE",
-      "entry_price": 0.00015032149999999998,
-      "entry_time": 1796590794.1645117,
-      "entry_liquidity": 25529.31,
-      "peak_price": 0.0001748,
-      "signal_score": 38.379999999999995,
-      "trailing_armed": true,
-      "components": {
-        "momentum": -23.62,
-        "hourly_bonus": 1.3800000000000001,
-        "short_term_bonus": -25.0,
-        "buy_pressure": 12.0,
-        "momentum_m5_pct": 36.15,
-        "momentum_h1_pct": 3.45,
-        "buy_sell_ratio": 3.56140350877193,
-        "liquidity_usd": 25529.31,
-        "volume_h1_usd": 90953.27,
-        "market_cap_usd": 148159.0,
-        "liquidity_to_mcap_ratio": 0.17231022077632815
-      },
-      "prospective_entry_filters": [
-        "score_band_35_50_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.1645117,
-          "price_usd": 0.0001481,
-          "liquidity_usd": 25529.31
-        },
-        {
-          "timestamp": 1796590824.952083,
-          "price_usd": 0.0001493,
-          "liquidity_usd": 25633.52
-        },
-        {
-          "timestamp": 1796590855.409587,
-          "price_usd": 0.0001624,
-          "liquidity_usd": 26788.95
-        },
-        {
-          "timestamp": 1796590886.0299878,
-          "price_usd": 0.0001665,
-          "liquidity_usd": 27135.36
-        },
-        {
-          "timestamp": 1796590916.2785268,
-          "price_usd": 0.0001719,
-          "liquidity_usd": 27591.03
-        },
-        {
-          "timestamp": 1796590946.611552,
-          "price_usd": 0.0001674,
-          "liquidity_usd": 27214.16
-        },
-        {
-          "timestamp": 1796590976.8799448,
-          "price_usd": 0.0001657,
-          "liquidity_usd": 27077.51
-        },
-        {
-          "timestamp": 1796591007.1749358,
-          "price_usd": 0.0001738,
-          "liquidity_usd": 27752.16
-        },
-        {
-          "timestamp": 1796591037.442636,
-          "price_usd": 0.0001748,
-          "liquidity_usd": 27803.59
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
     "6XEE4YaxNArfMdh9KMqen9UgpwuMSCydY2mB5o31pump": {
       "symbol": "QBTC",
-      "entry_price": 0.00016158799999999997,
-      "entry_time": 1796590794.164548,
-      "entry_liquidity": 25590.2,
-      "peak_price": 0.00016158799999999997,
-      "signal_score": 63.006,
+      "entry_price": 0.0001645315,
+      "entry_time": 1796602751.5267973,
+      "entry_liquidity": 25791.55,
+      "peak_price": 0.0001661,
+      "signal_score": 66.264,
       "trailing_armed": false,
       "components": {
-        "momentum": 9.645999999999997,
-        "hourly_bonus": -0.46399999999999997,
-        "short_term_bonus": 10.109999999999998,
-        "buy_pressure": 3.3600000000000003,
-        "momentum_m5_pct": 8.63,
-        "momentum_h1_pct": -1.16,
-        "buy_sell_ratio": 1.56,
-        "liquidity_usd": 25590.2,
-        "volume_h1_usd": 27005.23,
-        "market_cap_usd": 159232.0,
-        "liquidity_to_mcap_ratio": 0.16071015876205788
+        "momentum": 7.864,
+        "hourly_bonus": -1.4720000000000002,
+        "short_term_bonus": 9.336,
+        "buy_pressure": 8.399999999999999,
+        "momentum_m5_pct": 0.78,
+        "momentum_h1_pct": -3.68,
+        "buy_sell_ratio": 2.4,
+        "liquidity_usd": 25791.55,
+        "volume_h1_usd": 23871.82,
+        "market_cap_usd": 162172.0,
+        "liquidity_to_mcap_ratio": 0.1590382433465703
       },
       "prospective_entry_filters": [
-        "score_band_60_70_v1"
+        "score_band_60_70_v1",
+        "weak_trend_recovery_v1"
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.164548,
-          "price_usd": 0.0001592,
-          "liquidity_usd": 25590.2
+          "timestamp": 1796602751.5267973,
+          "price_usd": 0.0001621,
+          "liquidity_usd": 25791.55
         },
         {
-          "timestamp": 1796590824.9520857,
-          "price_usd": 0.0001574,
-          "liquidity_usd": 25439.72
+          "timestamp": 1796602783.0272202,
+          "price_usd": 0.0001606,
+          "liquidity_usd": 25651.08
         },
         {
-          "timestamp": 1796590855.4095974,
-          "price_usd": 0.0001532,
-          "liquidity_usd": 25088.27
+          "timestamp": 1796602813.3504179,
+          "price_usd": 0.0001633,
+          "liquidity_usd": 25876.34
         },
         {
-          "timestamp": 1796590886.0299923,
-          "price_usd": 0.000154,
-          "liquidity_usd": 25157.86
+          "timestamp": 1796602843.6168602,
+          "price_usd": 0.0001609,
+          "liquidity_usd": 25673.2
         },
         {
-          "timestamp": 1796590916.2785304,
-          "price_usd": 0.0001545,
-          "liquidity_usd": 25201.91
+          "timestamp": 1796602873.8834789,
+          "price_usd": 0.0001607,
+          "liquidity_usd": 25661.53
         },
         {
-          "timestamp": 1796590946.6115558,
-          "price_usd": 0.0001533,
-          "liquidity_usd": 25101.32
+          "timestamp": 1796602904.382241,
+          "price_usd": 0.000161,
+          "liquidity_usd": 25686.75
         },
         {
-          "timestamp": 1796590976.8799474,
-          "price_usd": 0.0001564,
-          "liquidity_usd": 25363.38
+          "timestamp": 1796602934.9842675,
+          "price_usd": 0.0001638,
+          "liquidity_usd": 25916.31
         },
         {
-          "timestamp": 1796591007.174939,
-          "price_usd": 0.0001558,
-          "liquidity_usd": 25313.52
+          "timestamp": 1796602965.252499,
+          "price_usd": 0.0001661,
+          "liquidity_usd": 26103.49
         },
         {
-          "timestamp": 1796591037.4426398,
-          "price_usd": 0.0001571,
-          "liquidity_usd": 25395.14
+          "timestamp": 1796602995.9265506,
+          "price_usd": 0.0001661,
+          "liquidity_usd": 26103.49
         }
       ],
       "liquidity_drain_hits": 0
     },
-    "95bfX2adsrL1g3CXcr64Dgwm9oVMzJkZRKcMUf3rpump": {
-      "symbol": "ai/dec",
-      "entry_price": 3.4733299999999995e-05,
-      "entry_time": 1796590794.1645763,
-      "entry_liquidity": 11329.43,
-      "peak_price": 3.4733299999999995e-05,
-      "signal_score": 52.72485714285715,
-      "trailing_armed": false,
+    "F9ZDgrLkYuFPbb4XEj87VrtjdwZf5WNpNH3NG2zVpump": {
+      "symbol": ".ass",
+      "entry_price": 3.92602e-05,
+      "entry_time": 1796602751.8756042,
+      "entry_liquidity": 12485.41,
+      "peak_price": 4.905e-05,
+      "signal_score": 45.57013574660633,
+      "trailing_armed": true,
       "components": {
-        "momentum": 2.0820000000000025,
-        "hourly_bonus": 14.352000000000002,
-        "short_term_bonus": -12.27,
-        "buy_pressure": 0.6428571428571432,
-        "momentum_m5_pct": 16.09,
-        "momentum_h1_pct": 35.88,
-        "buy_sell_ratio": 1.1071428571428572,
-        "liquidity_usd": 11329.43,
-        "volume_h1_usd": 120251.76,
-        "market_cap_usd": 34228.0,
-        "liquidity_to_mcap_ratio": 0.3309988897978263
+        "momentum": -5.0,
+        "hourly_bonus": 20.0,
+        "short_term_bonus": -25.0,
+        "buy_pressure": 0.5701357466063355,
+        "momentum_m5_pct": 77.75,
+        "momentum_h1_pct": 66.4,
+        "buy_sell_ratio": 1.0950226244343892,
+        "liquidity_usd": 12485.41,
+        "volume_h1_usd": 89346.82,
+        "market_cap_usd": 38616.0,
+        "liquidity_to_mcap_ratio": 0.3233221980526207
       },
       "prospective_entry_filters": [
-        "score_band_50_60_v1"
+        "score_band_35_50_v1"
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.1645763,
-          "price_usd": 3.422e-05,
-          "liquidity_usd": 11329.43
+          "timestamp": 1796602751.8756042,
+          "price_usd": 3.868e-05,
+          "liquidity_usd": 12485.41
         },
         {
-          "timestamp": 1796590824.9520943,
-          "price_usd": 3.234e-05,
-          "liquidity_usd": 10986.01
+          "timestamp": 1796602783.0272343,
+          "price_usd": 4.524e-05,
+          "liquidity_usd": 13559.34
         },
         {
-          "timestamp": 1796590855.4096081,
-          "price_usd": 3.136e-05,
-          "liquidity_usd": 10803.65
+          "timestamp": 1796602813.3504305,
+          "price_usd": 3.99e-05,
+          "liquidity_usd": 12757.04
         },
         {
-          "timestamp": 1796590886.0300038,
-          "price_usd": 3.264e-05,
-          "liquidity_usd": 11045.4
+          "timestamp": 1796602843.6168725,
+          "price_usd": 3.88e-05,
+          "liquidity_usd": 12698.5
         },
         {
-          "timestamp": 1796590916.2785392,
-          "price_usd": 3.115e-05,
-          "liquidity_usd": 10771.35
+          "timestamp": 1796602873.883491,
+          "price_usd": 4.905e-05,
+          "liquidity_usd": 14278.12
         },
         {
-          "timestamp": 1796590946.6115649,
-          "price_usd": 3.065e-05,
-          "liquidity_usd": 10677.73
+          "timestamp": 1796602904.3822548,
+          "price_usd": 4.433e-05,
+          "liquidity_usd": 13569.56
         },
         {
-          "timestamp": 1796590976.8799562,
-          "price_usd": 3.007e-05,
-          "liquidity_usd": 10567.31
+          "timestamp": 1796602934.984281,
+          "price_usd": 4.513e-05,
+          "liquidity_usd": 13710.23
         },
         {
-          "timestamp": 1796591007.1749473,
-          "price_usd": 2.968e-05,
-          "liquidity_usd": 10494.06
+          "timestamp": 1796602965.2525113,
+          "price_usd": 4.405e-05,
+          "liquidity_usd": 13565.36
         },
         {
-          "timestamp": 1796591037.442649,
-          "price_usd": 2.558e-05,
-          "liquidity_usd": 9661.03
+          "timestamp": 1796602995.926563,
+          "price_usd": 4.499e-05,
+          "liquidity_usd": 13730.75
+        }
+      ],
+      "liquidity_drain_hits": 0,
+      "benchmark_exit_reason": "trailing_stop",
+      "benchmark_exit_timestamp": 1796602813.3504305,
+      "benchmark_exit_price_usd": 3.99e-05,
+      "benchmark_exit_liquidity_usd": 12757.04,
+      "benchmark_exit_after_slippage_pnl_pct": -0.40295260849410164
+    },
+    "7jx6yAoM1EpShvFTeS6YsVAq9Myr3LWGapQERQgHpump": {
+      "symbol": "DUCK",
+      "entry_price": 4.1137949999999995e-05,
+      "entry_time": 1796602752.1679306,
+      "entry_liquidity": 14019.04,
+      "peak_price": 4.1137949999999995e-05,
+      "signal_score": 68.532,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 18.532,
+        "hourly_bonus": 11.284,
+        "short_term_bonus": 7.248,
+        "buy_pressure": 0.0,
+        "momentum_m5_pct": -0.96,
+        "momentum_h1_pct": 28.21,
+        "buy_sell_ratio": 1.0,
+        "liquidity_usd": 14019.04,
+        "volume_h1_usd": 1669.29,
+        "market_cap_usd": 38001.0,
+        "liquidity_to_mcap_ratio": 0.36891239704218315
+      },
+      "prospective_entry_filters": [
+        "score_band_60_70_v1",
+        "moderate_pullback_v1",
+        "broad_pullback_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.1679306,
+          "price_usd": 4.053e-05,
+          "liquidity_usd": 14019.04
+        },
+        {
+          "timestamp": 1796602783.0272408,
+          "price_usd": 4.053e-05,
+          "liquidity_usd": 14019.04
+        },
+        {
+          "timestamp": 1796602813.3661582,
+          "price_usd": 4.053e-05,
+          "liquidity_usd": 14019.04
+        },
+        {
+          "timestamp": 1796602843.6168773,
+          "price_usd": 4.053e-05,
+          "liquidity_usd": 14019.05
+        },
+        {
+          "timestamp": 1796602873.8834963,
+          "price_usd": 3.952e-05,
+          "liquidity_usd": 13822.03
+        },
+        {
+          "timestamp": 1796602904.3822594,
+          "price_usd": 3.952e-05,
+          "liquidity_usd": 13822.03
+        },
+        {
+          "timestamp": 1796602934.9842856,
+          "price_usd": 3.952e-05,
+          "liquidity_usd": 13822.03
+        },
+        {
+          "timestamp": 1796602965.2525163,
+          "price_usd": 3.952e-05,
+          "liquidity_usd": 13822.03
+        },
+        {
+          "timestamp": 1796602995.926568,
+          "price_usd": 3.952e-05,
+          "liquidity_usd": 13822.03
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "5pw5jABqGauY2eM34yij1UxvX2r1HGtkqyWRuZF9pump": {
+      "symbol": "FEPE",
+      "entry_price": 1.8939899999999998e-05,
+      "entry_time": 1796602752.5571802,
+      "entry_liquidity": 8355.0,
+      "peak_price": 1.8939899999999998e-05,
+      "signal_score": 42.073,
+      "trailing_armed": false,
+      "components": {
+        "momentum": -9.927,
+        "hourly_bonus": -16.712,
+        "short_term_bonus": 6.785,
+        "buy_pressure": 1.9999999999999996,
+        "momentum_m5_pct": -2.81,
+        "momentum_h1_pct": -41.78,
+        "buy_sell_ratio": 1.3333333333333333,
+        "liquidity_usd": 8355.0,
+        "volume_h1_usd": 6309.65,
+        "market_cap_usd": 18645.0,
+        "liquidity_to_mcap_ratio": 0.4481094127111826
+      },
+      "prospective_entry_filters": [
+        "score_band_35_50_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.5571802,
+          "price_usd": 1.866e-05,
+          "liquidity_usd": 8355.0
+        },
+        {
+          "timestamp": 1796602783.0272448,
+          "price_usd": 1.853e-05,
+          "liquidity_usd": 8317.97
+        },
+        {
+          "timestamp": 1796602813.3661678,
+          "price_usd": 1.832e-05,
+          "liquidity_usd": 8263.97
+        },
+        {
+          "timestamp": 1796602843.6168818,
+          "price_usd": 1.832e-05,
+          "liquidity_usd": 8263.97
+        },
+        {
+          "timestamp": 1796602873.8835008,
+          "price_usd": 1.832e-05,
+          "liquidity_usd": 8263.97
+        },
+        {
+          "timestamp": 1796602904.382264,
+          "price_usd": 1.807e-05,
+          "liquidity_usd": 8202.25
+        },
+        {
+          "timestamp": 1796602934.9842901,
+          "price_usd": 1.781e-05,
+          "liquidity_usd": 8133.72
+        },
+        {
+          "timestamp": 1796602965.2525206,
+          "price_usd": 1.781e-05,
+          "liquidity_usd": 8133.53
+        },
+        {
+          "timestamp": 1796602995.9265723,
+          "price_usd": 1.781e-05,
+          "liquidity_usd": 8133.53
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "6NbLeQbCL9Riqp82dQwCft1Ki9B92SZ1xYkFuARV3X6H": {
+      "symbol": "SAT",
+      "entry_price": 7.932225e-05,
+      "entry_time": 1796602752.5572507,
+      "entry_liquidity": 18981.26,
+      "peak_price": 7.932225e-05,
+      "signal_score": 46.2,
+      "trailing_armed": false,
+      "components": {
+        "momentum": -5.0,
+        "hourly_bonus": 20.0,
+        "short_term_bonus": -25.0,
+        "buy_pressure": 1.1999999999999997,
+        "momentum_m5_pct": 21.04,
+        "momentum_h1_pct": 180.0,
+        "buy_sell_ratio": 1.2,
+        "liquidity_usd": 18981.26,
+        "volume_h1_usd": 133629.39,
+        "market_cap_usd": 78159.0,
+        "liquidity_to_mcap_ratio": 0.24285443774869175
+      },
+      "prospective_entry_filters": [
+        "score_band_35_50_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.5572507,
+          "price_usd": 7.815e-05,
+          "liquidity_usd": 18981.26
+        },
+        {
+          "timestamp": 1796602783.0272484,
+          "price_usd": 7.739e-05,
+          "liquidity_usd": 18888.23
+        },
+        {
+          "timestamp": 1796602813.366173,
+          "price_usd": 7.641e-05,
+          "liquidity_usd": 18756.7
+        },
+        {
+          "timestamp": 1796602843.6168857,
+          "price_usd": 7.747e-05,
+          "liquidity_usd": 18983.45
+        },
+        {
+          "timestamp": 1796602873.8835046,
+          "price_usd": 7.473e-05,
+          "liquidity_usd": 18647.25
+        },
+        {
+          "timestamp": 1796602904.3822675,
+          "price_usd": 7.286e-05,
+          "liquidity_usd": 18341.66
+        },
+        {
+          "timestamp": 1796602934.9842937,
+          "price_usd": 5.997e-05,
+          "liquidity_usd": 16647.55
+        },
+        {
+          "timestamp": 1796602965.2525241,
+          "price_usd": 5.641e-05,
+          "liquidity_usd": 16170.82
+        },
+        {
+          "timestamp": 1796602995.9265761,
+          "price_usd": 5.655e-05,
+          "liquidity_usd": 16162.93
         }
       ],
       "liquidity_drain_hits": 0,
       "benchmark_exit_reason": "hard_stop_loss",
-      "benchmark_exit_timestamp": 1796590916.2785392,
-      "benchmark_exit_price_usd": 3.115e-05,
-      "benchmark_exit_liquidity_usd": 10771.35,
-      "benchmark_exit_after_slippage_pnl_pct": -12.110280336161535
+      "benchmark_exit_timestamp": 1796602934.9842937,
+      "benchmark_exit_price_usd": 5.997e-05,
+      "benchmark_exit_liquidity_usd": 16647.55,
+      "benchmark_exit_after_slippage_pnl_pct": -25.90906082467404
     },
-    "gyTSukXeqfo8Cjn7RuM4KCRH4cYWgBrxGodPiN1pump": {
-      "symbol": "guy",
-      "entry_price": 1.96504e-05,
-      "entry_time": 1796590794.164601,
-      "entry_liquidity": 10651.1,
-      "peak_price": 1.96504e-05,
-      "signal_score": 31.7,
+    "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump": {
+      "symbol": "QI",
+      "entry_price": 0.00118146,
+      "entry_time": 1796602752.5572805,
+      "entry_liquidity": 77260.66,
+      "peak_price": 0.001182,
+      "signal_score": 71.232,
       "trailing_armed": false,
       "components": {
-        "momentum": -30.3,
-        "hourly_bonus": -5.300000000000001,
-        "short_term_bonus": -25.0,
+        "momentum": 9.232,
+        "hourly_bonus": 2.716,
+        "short_term_bonus": 6.516,
         "buy_pressure": 12.0,
-        "momentum_m5_pct": 24.34,
-        "momentum_h1_pct": -13.25,
-        "buy_sell_ratio": 3.8,
-        "liquidity_usd": 10651.1,
-        "volume_h1_usd": 5778.1,
-        "market_cap_usd": 19343.0,
-        "liquidity_to_mcap_ratio": 0.5506436436953936
-      },
-      "prospective_entry_filters": [],
-      "price_history": [
-        {
-          "timestamp": 1796590794.164601,
-          "price_usd": 1.936e-05,
-          "liquidity_usd": 10651.1
-        },
-        {
-          "timestamp": 1796590824.9521017,
-          "price_usd": 1.963e-05,
-          "liquidity_usd": 10739.48
-        },
-        {
-          "timestamp": 1796590855.4096153,
-          "price_usd": 1.895e-05,
-          "liquidity_usd": 10499.38
-        },
-        {
-          "timestamp": 1796590886.0300124,
-          "price_usd": 1.797e-05,
-          "liquidity_usd": 10203.2
-        },
-        {
-          "timestamp": 1796590916.2890744,
-          "price_usd": 1.815e-05,
-          "liquidity_usd": 10263.08
-        },
-        {
-          "timestamp": 1796590946.6115706,
-          "price_usd": 1.815e-05,
-          "liquidity_usd": 10263.08
-        },
-        {
-          "timestamp": 1796590976.8799624,
-          "price_usd": 1.815e-05,
-          "liquidity_usd": 10263.08
-        },
-        {
-          "timestamp": 1796591007.1749532,
-          "price_usd": 1.802e-05,
-          "liquidity_usd": 10218.68
-        },
-        {
-          "timestamp": 1796591037.442655,
-          "price_usd": 1.802e-05,
-          "liquidity_usd": 10218.68
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "EFXC6P572dNJgN8heXwd2uDcF5wn2fgA124jLhVspump": {
-      "symbol": "$Fusion",
-      "entry_price": 2.4217899999999997e-05,
-      "entry_time": 1796590794.1646261,
-      "entry_liquidity": 9131.24,
-      "peak_price": 2.4217899999999997e-05,
-      "signal_score": 66.368,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 4.3679999999999986,
-        "hourly_bonus": -5.832000000000001,
-        "short_term_bonus": 10.2,
-        "buy_pressure": 12.0,
-        "momentum_m5_pct": 1.5,
-        "momentum_h1_pct": -14.58,
-        "buy_sell_ratio": 5.0,
-        "liquidity_usd": 9131.24,
-        "volume_h1_usd": 1649.11,
-        "market_cap_usd": 13805.0,
-        "liquidity_to_mcap_ratio": 0.6614444042013763
+        "momentum_m5_pct": -1.57,
+        "momentum_h1_pct": 6.79,
+        "buy_sell_ratio": 3.6845238095238093,
+        "liquidity_usd": 77260.66,
+        "volume_h1_usd": 22238.96,
+        "market_cap_usd": 1164033.0,
+        "liquidity_to_mcap_ratio": 0.0663732557410314
       },
       "prospective_entry_filters": [
-        "score_band_60_70_v1"
+        "score_band_70_80_v1",
+        "moderate_pullback_v1",
+        "broad_pullback_v1",
+        "liquid_pullback_v1",
+        "broad_moderate_momentum_v2",
+        "volume_confirmed_pullback_v1",
+        "steady_pressure_v1",
+        "continuation_cooldown_v1",
+        "weak_trend_recovery_v1"
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.1646261,
-          "price_usd": 2.386e-05,
-          "liquidity_usd": 9131.24
+          "timestamp": 1796602752.5572805,
+          "price_usd": 0.001164,
+          "liquidity_usd": 77260.66
         },
         {
-          "timestamp": 1796590824.9521058,
-          "price_usd": 2.386e-05,
-          "liquidity_usd": 9131.24
+          "timestamp": 1796602783.0272517,
+          "price_usd": 0.001168,
+          "liquidity_usd": 77371.39
         },
         {
-          "timestamp": 1796590855.4096203,
-          "price_usd": 2.396e-05,
-          "liquidity_usd": 9153.17
+          "timestamp": 1796602813.366177,
+          "price_usd": 0.001182,
+          "liquidity_usd": 77831.96
         },
         {
-          "timestamp": 1796590886.0300167,
-          "price_usd": 2.396e-05,
-          "liquidity_usd": 9153.17
+          "timestamp": 1796602843.6168888,
+          "price_usd": 0.001151,
+          "liquidity_usd": 76782.58
         },
         {
-          "timestamp": 1796590916.2890847,
-          "price_usd": 2.396e-05,
-          "liquidity_usd": 9153.17
+          "timestamp": 1796602873.883508,
+          "price_usd": 0.001137,
+          "liquidity_usd": 76296.09
         },
         {
-          "timestamp": 1796590946.6115751,
-          "price_usd": 2.401e-05,
-          "liquidity_usd": 9163.95
+          "timestamp": 1796602904.382271,
+          "price_usd": 0.001137,
+          "liquidity_usd": 76325.72
         },
         {
-          "timestamp": 1796590976.8799663,
-          "price_usd": 2.401e-05,
-          "liquidity_usd": 9163.95
+          "timestamp": 1796602934.9999106,
+          "price_usd": 0.001151,
+          "liquidity_usd": 76783.24
         },
         {
-          "timestamp": 1796591007.1749575,
-          "price_usd": 2.407e-05,
-          "liquidity_usd": 9174.97
+          "timestamp": 1796602965.252527,
+          "price_usd": 0.001153,
+          "liquidity_usd": 76864.19
         },
         {
-          "timestamp": 1796591037.44266,
-          "price_usd": 2.41e-05,
-          "liquidity_usd": 9181.31
+          "timestamp": 1796602995.9265802,
+          "price_usd": 0.00114,
+          "liquidity_usd": 76403.52
         }
       ],
       "liquidity_drain_hits": 0
     },
-    "E25hS13Q4vNntgEpP8wDdZqBLPU6HbueqMnSTjbepump": {
-      "symbol": "FOLD",
-      "entry_price": 0.00020127449999999996,
-      "entry_time": 1796590794.1646438,
-      "entry_liquidity": 32212.16,
-      "peak_price": 0.00020127449999999996,
-      "signal_score": 60.222,
+    "EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump": {
+      "symbol": "PumpMas",
+      "entry_price": 0.00010657499999999999,
+      "entry_time": 1796602752.5573142,
+      "entry_liquidity": 22409.14,
+      "peak_price": 0.00010657499999999999,
+      "signal_score": 60.476,
       "trailing_armed": false,
       "components": {
-        "momentum": 9.472,
-        "hourly_bonus": -1.4960000000000002,
-        "short_term_bonus": 10.968,
-        "buy_pressure": 0.75,
-        "momentum_m5_pct": 3.86,
-        "momentum_h1_pct": -3.74,
-        "buy_sell_ratio": 1.125,
-        "liquidity_usd": 32212.16,
-        "volume_h1_usd": 12649.17,
-        "market_cap_usd": 198038.0,
-        "liquidity_to_mcap_ratio": 0.1626564598713378
-      },
-      "prospective_entry_filters": [
-        "score_band_60_70_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.1646438,
-          "price_usd": 0.0001983,
-          "liquidity_usd": 32212.16
-        },
-        {
-          "timestamp": 1796590824.9521081,
-          "price_usd": 0.0001983,
-          "liquidity_usd": 32212.16
-        },
-        {
-          "timestamp": 1796590855.4096234,
-          "price_usd": 0.0001983,
-          "liquidity_usd": 32212.16
-        },
-        {
-          "timestamp": 1796590886.0300212,
-          "price_usd": 0.0001889,
-          "liquidity_usd": 31488.1
-        },
-        {
-          "timestamp": 1796590916.2890882,
-          "price_usd": 0.0001918,
-          "liquidity_usd": 31737.11
-        },
-        {
-          "timestamp": 1796590946.6115785,
-          "price_usd": 0.0001921,
-          "liquidity_usd": 31765.73
-        },
-        {
-          "timestamp": 1796590976.8799691,
-          "price_usd": 0.0001921,
-          "liquidity_usd": 31765.73
-        },
-        {
-          "timestamp": 1796591007.1749606,
-          "price_usd": 0.0001882,
-          "liquidity_usd": 31429.85
-        },
-        {
-          "timestamp": 1796591037.4426634,
-          "price_usd": 0.0001882,
-          "liquidity_usd": 31429.5
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "AGazYig7A8Co6ZapAPterBRLitdiP6AAaWiPH8jWLend": {
-      "symbol": "LENDR",
-      "entry_price": 0.0005798694999999998,
-      "entry_time": 1796590794.2330062,
-      "entry_liquidity": 59212.71,
-      "peak_price": 0.0005798694999999998,
-      "signal_score": 54.944,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 7.944,
-        "hourly_bonus": -0.7320000000000001,
-        "short_term_bonus": 8.676,
-        "buy_pressure": -3.0,
-        "momentum_m5_pct": 0.23,
-        "momentum_h1_pct": -1.83,
-        "buy_sell_ratio": 0.5,
-        "liquidity_usd": 59212.71,
-        "volume_h1_usd": 2938.45,
-        "market_cap_usd": 571340.0,
-        "liquidity_to_mcap_ratio": 0.10363830643749782
-      },
-      "prospective_entry_filters": [
-        "score_band_50_60_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.2330062,
-          "price_usd": 0.0005713,
-          "liquidity_usd": 59212.71
-        },
-        {
-          "timestamp": 1796590824.95211,
-          "price_usd": 0.0005722,
-          "liquidity_usd": 59260.64
-        },
-        {
-          "timestamp": 1796590855.4096255,
-          "price_usd": 0.0005722,
-          "liquidity_usd": 59260.64
-        },
-        {
-          "timestamp": 1796590886.0300245,
-          "price_usd": 0.0005722,
-          "liquidity_usd": 59260.64
-        },
-        {
-          "timestamp": 1796590916.289092,
-          "price_usd": 0.0005722,
-          "liquidity_usd": 59260.64
-        },
-        {
-          "timestamp": 1796590946.6115828,
-          "price_usd": 0.0005731,
-          "liquidity_usd": 59309.17
-        },
-        {
-          "timestamp": 1796590976.8799727,
-          "price_usd": 0.0005731,
-          "liquidity_usd": 59309.17
-        },
-        {
-          "timestamp": 1796591007.1749642,
-          "price_usd": 0.0005755,
-          "liquidity_usd": 59433.71
-        },
-        {
-          "timestamp": 1796591037.442667,
-          "price_usd": 0.0005755,
-          "liquidity_usd": 59433.71
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "EUKFw1AnVGRozDWmDrbjvvmvJbrfNgyNXmviYigepump": {
-      "symbol": "QCAT",
-      "entry_price": 3.988949999999999e-06,
-      "entry_time": 1796590794.2330358,
-      "entry_liquidity": 3192.02,
-      "peak_price": 3.988949999999999e-06,
-      "signal_score": 50.72,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 0.7200000000000006,
-        "hourly_bonus": -7.596,
-        "short_term_bonus": 8.316,
+        "momentum": 10.476,
+        "hourly_bonus": 0.9480000000000001,
+        "short_term_bonus": 9.528,
         "buy_pressure": 0.0,
-        "momentum_m5_pct": -0.07,
-        "momentum_h1_pct": -18.99,
+        "momentum_m5_pct": 0.94,
+        "momentum_h1_pct": 2.37,
         "buy_sell_ratio": 1.0,
-        "liquidity_usd": 3192.02,
-        "volume_h1_usd": 577.93,
-        "market_cap_usd": 3928.0,
-        "liquidity_to_mcap_ratio": 0.812632382892057
-      },
-      "prospective_entry_filters": [
-        "score_band_50_60_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.2330358,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796590824.9521122,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796590855.409628,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796590886.0300272,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796590916.289095,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796590946.6115859,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796590976.879975,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796591007.1749668,
-          "price_usd": 3.93e-06,
-          "liquidity_usd": 3192.02
-        },
-        {
-          "timestamp": 1796591037.4426696,
-          "price_usd": 3.823e-06,
-          "liquidity_usd": 3133.5
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump": {
-      "symbol": "GOAT",
-      "entry_price": 0.010069814999999998,
-      "entry_time": 1796590794.3032885,
-      "entry_liquidity": 945633.91,
-      "peak_price": 0.010069814999999998,
-      "signal_score": 70.168,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 8.168,
-        "hourly_bonus": -0.17200000000000001,
-        "short_term_bonus": 8.34,
-        "buy_pressure": 12.0,
-        "momentum_m5_pct": -0.05,
-        "momentum_h1_pct": -0.43,
-        "buy_sell_ratio": 3.0,
-        "liquidity_usd": 945633.91,
-        "volume_h1_usd": 1228.01,
-        "market_cap_usd": 9921904.0,
-        "liquidity_to_mcap_ratio": 0.09530770606125599
-      },
-      "prospective_entry_filters": [
-        "score_band_70_80_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.3032885,
-          "price_usd": 0.009921,
-          "liquidity_usd": 945633.91
-        },
-        {
-          "timestamp": 1796590824.952114,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        },
-        {
-          "timestamp": 1796590855.4096296,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        },
-        {
-          "timestamp": 1796590886.0300295,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        },
-        {
-          "timestamp": 1796590916.2890975,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        },
-        {
-          "timestamp": 1796590946.611589,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        },
-        {
-          "timestamp": 1796590976.8799775,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        },
-        {
-          "timestamp": 1796591007.1749692,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        },
-        {
-          "timestamp": 1796591037.4426715,
-          "price_usd": 0.009965,
-          "liquidity_usd": 949751.81
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "BPdGcPUifTceGDjobvzZwEqE9x7AZW1ovBNioh4Mpump": {
-      "symbol": "jobcat",
-      "entry_price": 1.0036319999999999e-05,
-      "entry_time": 1796590794.450549,
-      "entry_liquidity": 5619.39,
-      "peak_price": 1.012e-05,
-      "signal_score": 57.632,
-      "trailing_armed": false,
-      "components": {
-        "momentum": -1.3680000000000012,
-        "hourly_bonus": -9.072000000000001,
-        "short_term_bonus": 7.704,
-        "buy_pressure": 9.0,
-        "momentum_m5_pct": -0.58,
-        "momentum_h1_pct": -22.68,
-        "buy_sell_ratio": 2.5,
-        "liquidity_usd": 5619.39,
-        "volume_h1_usd": 3183.01,
-        "market_cap_usd": 9868.0,
-        "liquidity_to_mcap_ratio": 0.569455816781516
-      },
-      "prospective_entry_filters": [
-        "score_band_50_60_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.450549,
-          "price_usd": 9.888e-06,
-          "liquidity_usd": 5619.39
-        },
-        {
-          "timestamp": 1796590824.9521163,
-          "price_usd": 9.888e-06,
-          "liquidity_usd": 5619.39
-        },
-        {
-          "timestamp": 1796590855.4096317,
-          "price_usd": 1.007e-05,
-          "liquidity_usd": 5683.17
-        },
-        {
-          "timestamp": 1796590886.0300317,
-          "price_usd": 1.012e-05,
-          "liquidity_usd": 5697.9
-        },
-        {
-          "timestamp": 1796590916.2890997,
-          "price_usd": 1.012e-05,
-          "liquidity_usd": 5697.9
-        },
-        {
-          "timestamp": 1796590946.611591,
-          "price_usd": 1.012e-05,
-          "liquidity_usd": 5697.9
-        },
-        {
-          "timestamp": 1796590976.8799794,
-          "price_usd": 1.012e-05,
-          "liquidity_usd": 5697.9
-        },
-        {
-          "timestamp": 1796591007.1749709,
-          "price_usd": 9.938e-06,
-          "liquidity_usd": 5636.26
-        },
-        {
-          "timestamp": 1796591037.4426737,
-          "price_usd": 9.925e-06,
-          "liquidity_usd": 5632.1
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump": {
-      "symbol": "FUNNY",
-      "entry_price": 0.00027750099999999993,
-      "entry_time": 1796590794.4505708,
-      "entry_liquidity": 34087.07,
-      "peak_price": 0.00027750099999999993,
-      "signal_score": 63.124661870503594,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 12.952,
-        "hourly_bonus": 1.756,
-        "short_term_bonus": 11.196,
-        "buy_pressure": 0.17266187050359738,
-        "momentum_m5_pct": 2.33,
-        "momentum_h1_pct": 4.39,
-        "buy_sell_ratio": 1.0287769784172662,
-        "liquidity_usd": 34087.07,
-        "volume_h1_usd": 2110.69,
-        "market_cap_usd": 273432.0,
-        "liquidity_to_mcap_ratio": 0.124663792094561
+        "liquidity_usd": 22409.14,
+        "volume_h1_usd": 1097.87,
+        "market_cap_usd": 98504.0,
+        "liquidity_to_mcap_ratio": 0.2274947210265573
       },
       "prospective_entry_filters": [
         "score_band_60_70_v1",
@@ -1144,638 +497,1334 @@
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.4505708,
-          "price_usd": 0.0002734,
-          "liquidity_usd": 34087.07
+          "timestamp": 1796602752.5573142,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796590824.952118,
-          "price_usd": 0.0002718,
-          "liquidity_usd": 33988.02
+          "timestamp": 1796602783.0272548,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796590855.409634,
-          "price_usd": 0.0002709,
-          "liquidity_usd": 33929.69
+          "timestamp": 1796602813.3661807,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796590886.0300348,
-          "price_usd": 0.0002713,
-          "liquidity_usd": 33955.35
+          "timestamp": 1796602843.6168919,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796590916.2891018,
-          "price_usd": 0.000272,
-          "liquidity_usd": 34000.25
+          "timestamp": 1796602873.8835113,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796590946.6115935,
-          "price_usd": 0.0002723,
-          "liquidity_usd": 34020.47
+          "timestamp": 1796602904.3822744,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796590976.8799813,
-          "price_usd": 0.0002669,
-          "liquidity_usd": 33673.47
+          "timestamp": 1796602934.9999204,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796591007.174973,
-          "price_usd": 0.0002735,
-          "liquidity_usd": 34101.55
+          "timestamp": 1796602965.2525306,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         },
         {
-          "timestamp": 1796591037.442676,
-          "price_usd": 0.0002713,
-          "liquidity_usd": 33920.17
+          "timestamp": 1796602995.926584,
+          "price_usd": 0.000105,
+          "liquidity_usd": 22409.14
         }
       ],
       "liquidity_drain_hits": 0
     },
-    "HeR5M71LsaG12eZVejotWVizzkmsoopkxg7H61Zhpump": {
-      "symbol": "Nasduck",
-      "entry_price": 5.508404999999999e-06,
-      "entry_time": 1796590794.4836705,
-      "entry_liquidity": 4786.11,
-      "peak_price": 5.508404999999999e-06,
-      "signal_score": 42.362,
-      "trailing_armed": false,
+    "mgR1XByapRb8ZYbru6K48EHpkhyb9qmeqtDsomnpump": {
+      "symbol": "IRL",
+      "entry_price": 8.304729999999999e-05,
+      "entry_time": 1796602752.5573404,
+      "entry_liquidity": 18894.38,
+      "peak_price": 9.222e-05,
+      "signal_score": 48.8941504178273,
+      "trailing_armed": true,
       "components": {
-        "momentum": -3.138000000000001,
-        "hourly_bonus": -5.228000000000001,
-        "short_term_bonus": 2.09,
-        "buy_pressure": -4.5,
-        "momentum_m5_pct": -5.94,
-        "momentum_h1_pct": -13.07,
-        "buy_sell_ratio": 0.25,
-        "liquidity_usd": 4786.11,
-        "volume_h1_usd": 885.43,
-        "market_cap_usd": 5418.0,
-        "liquidity_to_mcap_ratio": 0.8833720930232557
+        "momentum": -5.0,
+        "hourly_bonus": 20.0,
+        "short_term_bonus": -25.0,
+        "buy_pressure": 3.894150417827298,
+        "momentum_m5_pct": -33.57,
+        "momentum_h1_pct": 222.0,
+        "buy_sell_ratio": 1.649025069637883,
+        "liquidity_usd": 18894.38,
+        "volume_h1_usd": 234142.56,
+        "market_cap_usd": 81730.0,
+        "liquidity_to_mcap_ratio": 0.231180472286798
       },
       "prospective_entry_filters": [
         "score_band_35_50_v1"
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.4836705,
-          "price_usd": 5.427e-06,
-          "liquidity_usd": 4786.11
+          "timestamp": 1796602752.5573404,
+          "price_usd": 8.182e-05,
+          "liquidity_usd": 18894.38
         },
         {
-          "timestamp": 1796590824.9521196,
-          "price_usd": 5.427e-06,
-          "liquidity_usd": 4786.11
+          "timestamp": 1796602783.027264,
+          "price_usd": 8.233e-05,
+          "liquidity_usd": 18947.91
         },
         {
-          "timestamp": 1796590855.4096358,
-          "price_usd": 5.418e-06,
-          "liquidity_usd": 4780.27
+          "timestamp": 1796602813.366191,
+          "price_usd": 9.161e-05,
+          "liquidity_usd": 20030.86
         },
         {
-          "timestamp": 1796590886.0300376,
-          "price_usd": 5.418e-06,
-          "liquidity_usd": 4780.27
+          "timestamp": 1796602843.616901,
+          "price_usd": 9.222e-05,
+          "liquidity_usd": 20105.48
         },
         {
-          "timestamp": 1796590916.2891035,
-          "price_usd": 5.376e-06,
-          "liquidity_usd": 4753.81
+          "timestamp": 1796602873.8835204,
+          "price_usd": 8.046e-05,
+          "liquidity_usd": 18771.05
         },
         {
-          "timestamp": 1796590946.6115956,
-          "price_usd": 5.376e-06,
-          "liquidity_usd": 4753.81
+          "timestamp": 1796602904.3822834,
+          "price_usd": 7.997e-05,
+          "liquidity_usd": 18720.88
         },
         {
-          "timestamp": 1796590976.8799834,
-          "price_usd": 5.376e-06,
-          "liquidity_usd": 4753.81
+          "timestamp": 1796602934.999931,
+          "price_usd": 8.047e-05,
+          "liquidity_usd": 18784.66
         },
         {
-          "timestamp": 1796591007.174975,
-          "price_usd": 5.376e-06,
-          "liquidity_usd": 4753.81
+          "timestamp": 1796602965.2525403,
+          "price_usd": 8.185e-05,
+          "liquidity_usd": 18959.71
         },
         {
-          "timestamp": 1796591037.4426782,
-          "price_usd": 5.373e-06,
-          "liquidity_usd": 4752.24
+          "timestamp": 1796602995.9265933,
+          "price_usd": 8.092e-05,
+          "liquidity_usd": 18866.91
+        }
+      ],
+      "liquidity_drain_hits": 0,
+      "benchmark_exit_reason": "trailing_stop",
+      "benchmark_exit_timestamp": 1796602873.8835204,
+      "benchmark_exit_price_usd": 8.046e-05,
+      "benchmark_exit_liquidity_usd": 18771.05,
+      "benchmark_exit_after_slippage_pnl_pct": -5.053144412882771
+    },
+    "28XczUtv3RQzVoK55Vnhyceg9URVpTAeqz9RjUfmpump": {
+      "symbol": "\ud83d\udc4d",
+      "entry_price": 2.9993249999999996e-05,
+      "entry_time": 1796602752.5573645,
+      "entry_liquidity": 10331.32,
+      "peak_price": 2.9993249999999996e-05,
+      "signal_score": 70.66971428571429,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 18.384,
+        "hourly_bonus": 7.152,
+        "short_term_bonus": 11.232,
+        "buy_pressure": 2.2857142857142856,
+        "momentum_m5_pct": 2.36,
+        "momentum_h1_pct": 17.88,
+        "buy_sell_ratio": 1.380952380952381,
+        "liquidity_usd": 10331.32,
+        "volume_h1_usd": 66951.02,
+        "market_cap_usd": 29519.0,
+        "liquidity_to_mcap_ratio": 0.3499888207595108
+      },
+      "prospective_entry_filters": [
+        "score_band_70_80_v1",
+        "moderate_pullback_v1",
+        "broad_pullback_v1",
+        "broad_moderate_momentum_v2",
+        "volume_confirmed_pullback_v1",
+        "steady_pressure_v1",
+        "weak_trend_recovery_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.5573645,
+          "price_usd": 2.955e-05,
+          "liquidity_usd": 10331.32
+        },
+        {
+          "timestamp": 1796602783.0272727,
+          "price_usd": 2.883e-05,
+          "liquidity_usd": 10183.64
+        },
+        {
+          "timestamp": 1796602813.366199,
+          "price_usd": 2.678e-05,
+          "liquidity_usd": 9778.1
+        },
+        {
+          "timestamp": 1796602843.6169088,
+          "price_usd": 2.683e-05,
+          "liquidity_usd": 9788.58
+        },
+        {
+          "timestamp": 1796602873.8994036,
+          "price_usd": 2.601e-05,
+          "liquidity_usd": 9622.47
+        },
+        {
+          "timestamp": 1796602904.38229,
+          "price_usd": 2.666e-05,
+          "liquidity_usd": 9756.63
+        },
+        {
+          "timestamp": 1796602934.9999378,
+          "price_usd": 2.527e-05,
+          "liquidity_usd": 9470.63
+        },
+        {
+          "timestamp": 1796602965.2525465,
+          "price_usd": 2.545e-05,
+          "liquidity_usd": 9507.45
+        },
+        {
+          "timestamp": 1796602995.9266,
+          "price_usd": 2.416e-05,
+          "liquidity_usd": 9238.73
+        }
+      ],
+      "liquidity_drain_hits": 0,
+      "benchmark_exit_reason": "hard_stop_loss",
+      "benchmark_exit_timestamp": 1796602813.366199,
+      "benchmark_exit_price_usd": 2.678e-05,
+      "benchmark_exit_liquidity_usd": 9778.1,
+      "benchmark_exit_after_slippage_pnl_pct": -12.498978936927466
+    },
+    "5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC": {
+      "symbol": "PONKE",
+      "entry_price": 0.01117515,
+      "entry_time": 1796602752.557387,
+      "entry_liquidity": 800752.26,
+      "peak_price": 0.01117515,
+      "signal_score": 53.336,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 9.336,
+        "hourly_bonus": 0.528,
+        "short_term_bonus": 8.808,
+        "buy_pressure": -6.0,
+        "momentum_m5_pct": 0.34,
+        "momentum_h1_pct": 1.32,
+        "buy_sell_ratio": 0.0,
+        "liquidity_usd": 800752.26,
+        "volume_h1_usd": 2273.11,
+        "market_cap_usd": 6119065.0,
+        "liquidity_to_mcap_ratio": 0.13086186533400118
+      },
+      "prospective_entry_filters": [
+        "score_band_50_60_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.557387,
+          "price_usd": 0.01101,
+          "liquidity_usd": 800752.26
+        },
+        {
+          "timestamp": 1796602783.0272772,
+          "price_usd": 0.01101,
+          "liquidity_usd": 800752.26
+        },
+        {
+          "timestamp": 1796602813.3821735,
+          "price_usd": 0.01101,
+          "liquidity_usd": 800752.26
+        },
+        {
+          "timestamp": 1796602843.6169126,
+          "price_usd": 0.01101,
+          "liquidity_usd": 800752.26
+        },
+        {
+          "timestamp": 1796602873.8994112,
+          "price_usd": 0.01101,
+          "liquidity_usd": 800752.26
+        },
+        {
+          "timestamp": 1796602904.3822935,
+          "price_usd": 0.01101,
+          "liquidity_usd": 800752.26
+        },
+        {
+          "timestamp": 1796602934.9999413,
+          "price_usd": 0.01099,
+          "liquidity_usd": 799656.45
+        },
+        {
+          "timestamp": 1796602965.2525504,
+          "price_usd": 0.01099,
+          "liquidity_usd": 799656.45
+        },
+        {
+          "timestamp": 1796602995.9266038,
+          "price_usd": 0.01099,
+          "liquidity_usd": 799632.7
         }
       ],
       "liquidity_drain_hits": 0
     },
-    "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump": {
-      "symbol": "Pnut ",
-      "entry_price": 0.02347695,
-      "entry_time": 1796590794.4836981,
-      "entry_liquidity": 1770007.69,
-      "peak_price": 0.02347695,
-      "signal_score": 71.044,
+    "3emTFwvSzn8EQ2SyjBUFNteSvsoSBiXXQHTrAJWwpump": {
+      "symbol": "s/acc",
+      "entry_price": 3.4235949999999998e-06,
+      "entry_time": 1796602752.5574055,
+      "entry_liquidity": 2918.06,
+      "peak_price": 3.4235949999999998e-06,
+      "signal_score": 43.007999999999996,
       "trailing_armed": false,
       "components": {
-        "momentum": 9.044,
-        "hourly_bonus": 0.21200000000000002,
-        "short_term_bonus": 8.832,
-        "buy_pressure": 12.0,
-        "momentum_m5_pct": 0.36,
-        "momentum_h1_pct": 0.53,
-        "buy_sell_ratio": 6.0,
-        "liquidity_usd": 1770007.69,
-        "volume_h1_usd": 2825.39,
-        "market_cap_usd": 23136494.0,
-        "liquidity_to_mcap_ratio": 0.07650284827078813
+        "momentum": -0.9920000000000009,
+        "hourly_bonus": -8.816,
+        "short_term_bonus": 7.824,
+        "buy_pressure": -6.0,
+        "momentum_m5_pct": -0.48,
+        "momentum_h1_pct": -22.04,
+        "buy_sell_ratio": 0.0,
+        "liquidity_usd": 2918.06,
+        "volume_h1_usd": 1306.25,
+        "market_cap_usd": 3373.0,
+        "liquidity_to_mcap_ratio": 0.86512303587311
+      },
+      "prospective_entry_filters": [
+        "score_band_35_50_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.5574055,
+          "price_usd": 3.373e-06,
+          "liquidity_usd": 2918.06
+        },
+        {
+          "timestamp": 1796602783.0272808,
+          "price_usd": 3.373e-06,
+          "liquidity_usd": 2918.06
+        },
+        {
+          "timestamp": 1796602813.3821821,
+          "price_usd": 3.366e-06,
+          "liquidity_usd": 2912.68
+        },
+        {
+          "timestamp": 1796602843.6169171,
+          "price_usd": 3.366e-06,
+          "liquidity_usd": 2912.68
+        },
+        {
+          "timestamp": 1796602873.8994174,
+          "price_usd": 3.366e-06,
+          "liquidity_usd": 2912.68
+        },
+        {
+          "timestamp": 1796602904.3822973,
+          "price_usd": 3.366e-06,
+          "liquidity_usd": 2912.68
+        },
+        {
+          "timestamp": 1796602934.9999456,
+          "price_usd": 3.366e-06,
+          "liquidity_usd": 2912.68
+        },
+        {
+          "timestamp": 1796602965.2525547,
+          "price_usd": 3.366e-06,
+          "liquidity_usd": 2912.66
+        },
+        {
+          "timestamp": 1796602995.9266076,
+          "price_usd": 3.361e-06,
+          "liquidity_usd": 2910.2
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "HUWZbuhu3sa5ff8ss27k8EFxuhYTDzUvT3CSZEzxpump": {
+      "symbol": "ECSTASY",
+      "entry_price": 0.00011926249999999998,
+      "entry_time": 1796602752.557423,
+      "entry_liquidity": 28774.57,
+      "peak_price": 0.00011926249999999998,
+      "signal_score": 77.09023255813953,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 25.66,
+        "hourly_bonus": 20.0,
+        "short_term_bonus": 5.66,
+        "buy_pressure": 1.4302325581395348,
+        "momentum_m5_pct": -3.56,
+        "momentum_h1_pct": 251.0,
+        "buy_sell_ratio": 1.2383720930232558,
+        "liquidity_usd": 28774.57,
+        "volume_h1_usd": 547497.57,
+        "market_cap_usd": 117508.0,
+        "liquidity_to_mcap_ratio": 0.24487328522313373
       },
       "prospective_entry_filters": [
         "score_band_70_80_v1"
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.4836981,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602752.557423,
+          "price_usd": 0.0001175,
+          "liquidity_usd": 28774.57
         },
         {
-          "timestamp": 1796590824.952121,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602783.0272844,
+          "price_usd": 0.0001073,
+          "liquidity_usd": 27463.75
         },
         {
-          "timestamp": 1796590855.409638,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602813.3821867,
+          "price_usd": 0.0001075,
+          "liquidity_usd": 27504.05
         },
         {
-          "timestamp": 1796590886.0300403,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602843.6169205,
+          "price_usd": 0.0001035,
+          "liquidity_usd": 27421.83
         },
         {
-          "timestamp": 1796590916.2891054,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602873.8994222,
+          "price_usd": 7.259e-05,
+          "liquidity_usd": 22495.16
         },
         {
-          "timestamp": 1796590946.611598,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602904.3823018,
+          "price_usd": 7.306e-05,
+          "liquidity_usd": 22645.67
         },
         {
-          "timestamp": 1796590976.879985,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602934.9999492,
+          "price_usd": 7.239e-05,
+          "liquidity_usd": 22653.56
         },
         {
-          "timestamp": 1796591007.1749768,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602965.2525582,
+          "price_usd": 8.921e-05,
+          "liquidity_usd": 25297.48
         },
         {
-          "timestamp": 1796591037.4426801,
-          "price_usd": 0.02313,
-          "liquidity_usd": 1770007.69
+          "timestamp": 1796602995.9266112,
+          "price_usd": 7.753e-05,
+          "liquidity_usd": 23605.08
+        }
+      ],
+      "benchmark_exit_reason": "hard_stop_loss",
+      "benchmark_exit_timestamp": 1796602783.0272844,
+      "benchmark_exit_price_usd": 0.0001073,
+      "benchmark_exit_liquidity_usd": 27463.75,
+      "benchmark_exit_after_slippage_pnl_pct": -11.829787234042534
+    },
+    "DxTdzVQuedcXZYZEDsfnaZq28xNb5oHRd8b3veyDpump": {
+      "symbol": "GARY",
+      "entry_price": 5.5642299999999994e-05,
+      "entry_time": 1796602752.5574396,
+      "entry_liquidity": 14667.13,
+      "peak_price": 5.5642299999999994e-05,
+      "signal_score": 73.22,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 17.22,
+        "hourly_bonus": 5.760000000000001,
+        "short_term_bonus": 11.459999999999999,
+        "buy_pressure": 6.0,
+        "momentum_m5_pct": 2.55,
+        "momentum_h1_pct": 14.4,
+        "buy_sell_ratio": 2.0,
+        "liquidity_usd": 14667.13,
+        "volume_h1_usd": 11320.9,
+        "market_cap_usd": 54827.0,
+        "liquidity_to_mcap_ratio": 0.2675165520637642
+      },
+      "prospective_entry_filters": [
+        "score_band_70_80_v1",
+        "moderate_pullback_v1",
+        "broad_pullback_v1",
+        "broad_moderate_momentum_v2",
+        "volume_confirmed_pullback_v1",
+        "steady_pressure_v1",
+        "weak_trend_recovery_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.5574396,
+          "price_usd": 5.482e-05,
+          "liquidity_usd": 14667.13
+        },
+        {
+          "timestamp": 1796602783.0430498,
+          "price_usd": 5.069e-05,
+          "liquidity_usd": 14050.32
+        },
+        {
+          "timestamp": 1796602813.38219,
+          "price_usd": 5.069e-05,
+          "liquidity_usd": 14050.32
+        },
+        {
+          "timestamp": 1796602843.6169229,
+          "price_usd": 5.069e-05,
+          "liquidity_usd": 14050.32
+        },
+        {
+          "timestamp": 1796602873.8994255,
+          "price_usd": 4.983e-05,
+          "liquidity_usd": 13913.16
+        },
+        {
+          "timestamp": 1796602904.3823047,
+          "price_usd": 4.978e-05,
+          "liquidity_usd": 13905.94
+        },
+        {
+          "timestamp": 1796602934.999952,
+          "price_usd": 4.978e-05,
+          "liquidity_usd": 13905.94
+        },
+        {
+          "timestamp": 1796602965.2525616,
+          "price_usd": 4.978e-05,
+          "liquidity_usd": 13905.94
+        },
+        {
+          "timestamp": 1796602995.9266143,
+          "price_usd": 4.978e-05,
+          "liquidity_usd": 13905.94
+        }
+      ],
+      "liquidity_drain_hits": 0,
+      "benchmark_exit_reason": "hard_stop_loss",
+      "benchmark_exit_timestamp": 1796602873.8994255,
+      "benchmark_exit_price_usd": 4.983e-05,
+      "benchmark_exit_liquidity_usd": 13913.16,
+      "benchmark_exit_after_slippage_pnl_pct": -12.23691328359898
+    },
+    "E25hS13Q4vNntgEpP8wDdZqBLPU6HbueqMnSTjbepump": {
+      "symbol": "FOLD",
+      "entry_price": 0.00017458,
+      "entry_time": 1796602752.589635,
+      "entry_liquidity": 29816.74,
+      "peak_price": 0.000176,
+      "signal_score": 55.384,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 3.884000000000001,
+        "hourly_bonus": -3.004,
+        "short_term_bonus": 6.888000000000001,
+        "buy_pressure": 1.5,
+        "momentum_m5_pct": -1.26,
+        "momentum_h1_pct": -7.51,
+        "buy_sell_ratio": 1.25,
+        "liquidity_usd": 29816.74,
+        "volume_h1_usd": 8474.24,
+        "market_cap_usd": 171784.0,
+        "liquidity_to_mcap_ratio": 0.17357111255995902
+      },
+      "prospective_entry_filters": [
+        "score_band_50_60_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.589635,
+          "price_usd": 0.000172,
+          "liquidity_usd": 29816.74
+        },
+        {
+          "timestamp": 1796602783.0430593,
+          "price_usd": 0.0001694,
+          "liquidity_usd": 29565.87
+        },
+        {
+          "timestamp": 1796602813.3821943,
+          "price_usd": 0.0001694,
+          "liquidity_usd": 29565.84
+        },
+        {
+          "timestamp": 1796602843.6169257,
+          "price_usd": 0.0001694,
+          "liquidity_usd": 29565.84
+        },
+        {
+          "timestamp": 1796602873.9148664,
+          "price_usd": 0.0001735,
+          "liquidity_usd": 29934.89
+        },
+        {
+          "timestamp": 1796602904.382307,
+          "price_usd": 0.0001735,
+          "liquidity_usd": 29934.89
+        },
+        {
+          "timestamp": 1796602934.9999547,
+          "price_usd": 0.000176,
+          "liquidity_usd": 30156.87
+        },
+        {
+          "timestamp": 1796602965.2525642,
+          "price_usd": 0.000176,
+          "liquidity_usd": 30156.87
+        },
+        {
+          "timestamp": 1796602995.926617,
+          "price_usd": 0.000176,
+          "liquidity_usd": 30156.87
         }
       ],
       "liquidity_drain_hits": 0
     },
-    "FiZoArfghnSgPHbzbTSFtBJnn9nWEYZc4uJAp8vmpump": {
-      "symbol": "SIE",
-      "entry_price": 3.52002e-06,
-      "entry_time": 1796590794.4837174,
-      "entry_liquidity": 3091.27,
-      "peak_price": 3.52002e-06,
-      "signal_score": 41.48,
+    "9UZVhssVEckj7BHx7H7AW1W3godJgW8eU3Kd4Ygnpump": {
+      "symbol": "QAURA",
+      "entry_price": 3.6621199999999994e-05,
+      "entry_time": 1796602752.5896637,
+      "entry_liquidity": 11982.8,
+      "peak_price": 4.692e-05,
+      "signal_score": 17.0,
+      "trailing_armed": true,
+      "components": {
+        "momentum": -45.0,
+        "hourly_bonus": -20.0,
+        "short_term_bonus": -25.0,
+        "buy_pressure": 12.0,
+        "momentum_m5_pct": -72.57,
+        "momentum_h1_pct": -53.97,
+        "buy_sell_ratio": 12.317829457364342,
+        "liquidity_usd": 11982.8,
+        "volume_h1_usd": 634098.48,
+        "market_cap_usd": 36079.0,
+        "liquidity_to_mcap_ratio": 0.3321267219157959
+      },
+      "prospective_entry_filters": [],
+      "price_history": [
+        {
+          "timestamp": 1796602752.5896637,
+          "price_usd": 3.608e-05,
+          "liquidity_usd": 11982.8
+        },
+        {
+          "timestamp": 1796602783.0430644,
+          "price_usd": 3.352e-05,
+          "liquidity_usd": 11466.4
+        },
+        {
+          "timestamp": 1796602813.3821967,
+          "price_usd": 3.563e-05,
+          "liquidity_usd": 11861.21
+        },
+        {
+          "timestamp": 1796602843.6169283,
+          "price_usd": 4.692e-05,
+          "liquidity_usd": 13782.76
+        },
+        {
+          "timestamp": 1796602873.9148743,
+          "price_usd": 4.234e-05,
+          "liquidity_usd": 13027.32
+        },
+        {
+          "timestamp": 1796602904.3823102,
+          "price_usd": 3.213e-05,
+          "liquidity_usd": 11360.92
+        },
+        {
+          "timestamp": 1796602934.9999583,
+          "price_usd": 2.628e-05,
+          "liquidity_usd": 10041.32
+        },
+        {
+          "timestamp": 1796602965.252568,
+          "price_usd": 2.847e-05,
+          "liquidity_usd": 22479.65
+        },
+        {
+          "timestamp": 1796602995.9266207,
+          "price_usd": 1.533e-06,
+          "liquidity_usd": 1622.05
+        }
+      ],
+      "liquidity_drain_hits": 0,
+      "benchmark_exit_reason": "trailing_stop",
+      "benchmark_exit_timestamp": 1796602873.9148743,
+      "benchmark_exit_price_usd": 4.234e-05,
+      "benchmark_exit_liquidity_usd": 13027.32,
+      "benchmark_exit_after_slippage_pnl_pct": 13.30376940133039
+    },
+    "CqTSXwgHPksQ6RxDMX2kr5TYcejJYAVBQ5h4Nu5ppump": {
+      "symbol": "microsoft",
+      "entry_price": 1.96301e-06,
+      "entry_time": 1796602752.5897276,
+      "entry_liquidity": 1813.85,
+      "peak_price": 1.96301e-06,
+      "signal_score": 31.625,
       "trailing_armed": false,
       "components": {
-        "momentum": -2.5200000000000014,
-        "hourly_bonus": -1.4000000000000001,
-        "short_term_bonus": -1.120000000000001,
+        "momentum": -12.375,
+        "hourly_bonus": -20.0,
+        "short_term_bonus": 7.625,
         "buy_pressure": -6.0,
-        "momentum_m5_pct": -8.08,
-        "momentum_h1_pct": -3.5,
+        "momentum_m5_pct": -2.25,
+        "momentum_h1_pct": -92.72,
         "buy_sell_ratio": 0.0,
-        "liquidity_usd": 3091.27,
-        "volume_h1_usd": 224.01,
-        "market_cap_usd": 3465.0,
-        "liquidity_to_mcap_ratio": 0.8921414141414141
+        "liquidity_usd": 1813.85,
+        "volume_h1_usd": 31140.75,
+        "market_cap_usd": 1931.0,
+        "liquidity_to_mcap_ratio": 0.9393319523562921
+      },
+      "prospective_entry_filters": [],
+      "price_history": [
+        {
+          "timestamp": 1796602752.5897276,
+          "price_usd": 1.934e-06,
+          "liquidity_usd": 1813.85
+        },
+        {
+          "timestamp": 1796602783.0430672,
+          "price_usd": 1.934e-06,
+          "liquidity_usd": 1813.85
+        },
+        {
+          "timestamp": 1796602813.3821993,
+          "price_usd": 1.934e-06,
+          "liquidity_usd": 1813.85
+        },
+        {
+          "timestamp": 1796602843.6169317,
+          "price_usd": 1.934e-06,
+          "liquidity_usd": 1813.85
+        },
+        {
+          "timestamp": 1796602873.9297616,
+          "price_usd": 1.934e-06,
+          "liquidity_usd": 1813.85
+        },
+        {
+          "timestamp": 1796602904.3823128,
+          "price_usd": 1.934e-06,
+          "liquidity_usd": 1813.85
+        },
+        {
+          "timestamp": 1796602934.9999611,
+          "price_usd": 1.934e-06,
+          "liquidity_usd": 1813.85
+        },
+        {
+          "timestamp": 1796602965.2525706,
+          "price_usd": 1.927e-06,
+          "liquidity_usd": 1807.91
+        },
+        {
+          "timestamp": 1796602995.9266236,
+          "price_usd": 1.927e-06,
+          "liquidity_usd": 1807.91
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump": {
+      "symbol": "GOAT",
+      "entry_price": 0.0099876,
+      "entry_time": 1796602752.6257164,
+      "entry_liquidity": 936293.65,
+      "peak_price": 0.0099876,
+      "signal_score": 57.896,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 7.896,
+        "hourly_bonus": 0.18000000000000002,
+        "short_term_bonus": 7.716,
+        "buy_pressure": 0.0,
+        "momentum_m5_pct": -0.57,
+        "momentum_h1_pct": 0.45,
+        "buy_sell_ratio": 1.0,
+        "liquidity_usd": 936293.65,
+        "volume_h1_usd": 2405.69,
+        "market_cap_usd": 9840751.0,
+        "liquidity_to_mcap_ratio": 0.09514453216019794
+      },
+      "prospective_entry_filters": [
+        "score_band_50_60_v1",
+        "broad_pullback_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.6257164,
+          "price_usd": 0.00984,
+          "liquidity_usd": 936293.65
+        },
+        {
+          "timestamp": 1796602783.0430696,
+          "price_usd": 0.009839,
+          "liquidity_usd": 936225.41
+        },
+        {
+          "timestamp": 1796602813.3822021,
+          "price_usd": 0.009839,
+          "liquidity_usd": 936225.41
+        },
+        {
+          "timestamp": 1796602843.616934,
+          "price_usd": 0.009822,
+          "liquidity_usd": 934791.66
+        },
+        {
+          "timestamp": 1796602873.9297688,
+          "price_usd": 0.009818,
+          "liquidity_usd": 934639.54
+        },
+        {
+          "timestamp": 1796602904.3823164,
+          "price_usd": 0.009818,
+          "liquidity_usd": 934639.54
+        },
+        {
+          "timestamp": 1796602934.9999642,
+          "price_usd": 0.009817,
+          "liquidity_usd": 934581.2
+        },
+        {
+          "timestamp": 1796602965.2525737,
+          "price_usd": 0.009817,
+          "liquidity_usd": 934581.2
+        },
+        {
+          "timestamp": 1796602995.9266264,
+          "price_usd": 0.009817,
+          "liquidity_usd": 934581.2
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump": {
+      "symbol": "FUNNY",
+      "entry_price": 0.000266742,
+      "entry_time": 1796602752.7323654,
+      "entry_liquidity": 33168.5,
+      "peak_price": 0.000266742,
+      "signal_score": 61.7821582733813,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 11.48,
+        "hourly_bonus": 0.932,
+        "short_term_bonus": 10.548,
+        "buy_pressure": 0.3021582733812944,
+        "momentum_m5_pct": 1.79,
+        "momentum_h1_pct": 2.33,
+        "buy_sell_ratio": 1.0503597122302157,
+        "liquidity_usd": 33168.5,
+        "volume_h1_usd": 1434.37,
+        "market_cap_usd": 262892.0,
+        "liquidity_to_mcap_ratio": 0.12616777992483605
+      },
+      "prospective_entry_filters": [
+        "score_band_60_70_v1",
+        "broad_pullback_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.7323654,
+          "price_usd": 0.0002628,
+          "liquidity_usd": 33168.5
+        },
+        {
+          "timestamp": 1796602783.0430725,
+          "price_usd": 0.0002632,
+          "liquidity_usd": 33168.74
+        },
+        {
+          "timestamp": 1796602813.3822048,
+          "price_usd": 0.000258,
+          "liquidity_usd": 32830.43
+        },
+        {
+          "timestamp": 1796602843.6169367,
+          "price_usd": 0.0002637,
+          "liquidity_usd": 33202.96
+        },
+        {
+          "timestamp": 1796602873.9297733,
+          "price_usd": 0.0002639,
+          "liquidity_usd": 33219.0
+        },
+        {
+          "timestamp": 1796602904.3823192,
+          "price_usd": 0.000263,
+          "liquidity_usd": 33161.26
+        },
+        {
+          "timestamp": 1796602934.9999673,
+          "price_usd": 0.0002632,
+          "liquidity_usd": 33174.55
+        },
+        {
+          "timestamp": 1796602965.2525764,
+          "price_usd": 0.0002579,
+          "liquidity_usd": 32827.26
+        },
+        {
+          "timestamp": 1796602995.9266293,
+          "price_usd": 0.0002579,
+          "liquidity_usd": 32827.54
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "9xvxhXrDStNvBwq4Qer8zTuMhz3Qfd8Woj7CygmwXwfb": {
+      "symbol": "COCK",
+      "entry_price": 2.9282749999999995e-06,
+      "entry_time": 1796602752.7323968,
+      "entry_liquidity": 2489.09,
+      "peak_price": 2.9282749999999995e-06,
+      "signal_score": 9.374545454545457,
+      "trailing_armed": false,
+      "components": {
+        "momentum": -40.08,
+        "hourly_bonus": -20.0,
+        "short_term_bonus": -20.08,
+        "buy_pressure": -0.5454545454545456,
+        "momentum_m5_pct": -20.72,
+        "momentum_h1_pct": -78.11,
+        "buy_sell_ratio": 0.9090909090909091,
+        "liquidity_usd": 2489.09,
+        "volume_h1_usd": 19020.49,
+        "market_cap_usd": 2886.0,
+        "liquidity_to_mcap_ratio": 0.8624705474705475
+      },
+      "prospective_entry_filters": [],
+      "price_history": [
+        {
+          "timestamp": 1796602752.7323968,
+          "price_usd": 2.885e-06,
+          "liquidity_usd": 2489.09
+        },
+        {
+          "timestamp": 1796602783.043075,
+          "price_usd": 2.315e-06,
+          "liquidity_usd": 2099.72
+        },
+        {
+          "timestamp": 1796602813.3822074,
+          "price_usd": 2.315e-06,
+          "liquidity_usd": 2099.72
+        },
+        {
+          "timestamp": 1796602843.6169395,
+          "price_usd": 2.315e-06,
+          "liquidity_usd": 2099.72
+        },
+        {
+          "timestamp": 1796602873.9297779,
+          "price_usd": 2.179e-06,
+          "liquidity_usd": 2005.15
+        },
+        {
+          "timestamp": 1796602904.382322,
+          "price_usd": 1.974e-06,
+          "liquidity_usd": 1858.0
+        },
+        {
+          "timestamp": 1796602934.9999707,
+          "price_usd": 1.967e-06,
+          "liquidity_usd": 1852.46
+        },
+        {
+          "timestamp": 1796602965.2525797,
+          "price_usd": 1.967e-06,
+          "liquidity_usd": 1852.44
+        },
+        {
+          "timestamp": 1796602995.926632,
+          "price_usd": 1.967e-06,
+          "liquidity_usd": 1852.44
+        }
+      ],
+      "benchmark_exit_reason": "hard_stop_loss",
+      "benchmark_exit_timestamp": 1796602783.043075,
+      "benchmark_exit_price_usd": 2.315e-06,
+      "benchmark_exit_liquidity_usd": 2099.72,
+      "benchmark_exit_after_slippage_pnl_pct": -22.52435307476243
+    },
+    "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump": {
+      "symbol": "Pnut ",
+      "entry_price": 0.023446499999999995,
+      "entry_time": 1796602752.7324169,
+      "entry_liquidity": 1754726.29,
+      "peak_price": 0.023446499999999995,
+      "signal_score": 61.196,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 9.196,
+        "hourly_bonus": 0.148,
+        "short_term_bonus": 9.048,
+        "buy_pressure": 1.9999999999999996,
+        "momentum_m5_pct": 0.54,
+        "momentum_h1_pct": 0.37,
+        "buy_sell_ratio": 1.3333333333333333,
+        "liquidity_usd": 1754726.29,
+        "volume_h1_usd": 3107.81,
+        "market_cap_usd": 23105053.0,
+        "liquidity_to_mcap_ratio": 0.07594556437503086
+      },
+      "prospective_entry_filters": [
+        "score_band_60_70_v1",
+        "broad_pullback_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.7324169,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602783.058082,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602813.3822103,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602843.6169424,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602873.929782,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602904.382325,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602934.9999733,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602965.252582,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        },
+        {
+          "timestamp": 1796602995.9266346,
+          "price_usd": 0.0231,
+          "liquidity_usd": 1754726.29
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "FZn8YubMe7q8GKQGB4SKr4gPxYczi2v7asu4sxnWpump": {
+      "symbol": "NYSE",
+      "entry_price": 0.00018290299999999997,
+      "entry_time": 1796602752.7324343,
+      "entry_liquidity": 28768.08,
+      "peak_price": 0.00018290299999999997,
+      "signal_score": 67.05552631578948,
+      "trailing_armed": false,
+      "components": {
+        "momentum": 14.095,
+        "hourly_bonus": 20.0,
+        "short_term_bonus": -5.904999999999999,
+        "buy_pressure": 2.960526315789474,
+        "momentum_m5_pct": -11.27,
+        "momentum_h1_pct": 114.0,
+        "buy_sell_ratio": 1.493421052631579,
+        "liquidity_usd": 28768.08,
+        "volume_h1_usd": 71588.87,
+        "market_cap_usd": 180230.0,
+        "liquidity_to_mcap_ratio": 0.15961870942684347
+      },
+      "prospective_entry_filters": [
+        "score_band_60_70_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.7324343,
+          "price_usd": 0.0001802,
+          "liquidity_usd": 28768.08
+        },
+        {
+          "timestamp": 1796602783.058092,
+          "price_usd": 0.0001747,
+          "liquidity_usd": 28289.28
+        },
+        {
+          "timestamp": 1796602813.382213,
+          "price_usd": 0.0001722,
+          "liquidity_usd": 28099.76
+        },
+        {
+          "timestamp": 1796602843.6169448,
+          "price_usd": 0.0001634,
+          "liquidity_usd": 27339.54
+        },
+        {
+          "timestamp": 1796602873.9297855,
+          "price_usd": 0.0001778,
+          "liquidity_usd": 28557.51
+        },
+        {
+          "timestamp": 1796602904.3823278,
+          "price_usd": 0.0001607,
+          "liquidity_usd": 27101.87
+        },
+        {
+          "timestamp": 1796602934.999976,
+          "price_usd": 0.0001687,
+          "liquidity_usd": 27793.78
+        },
+        {
+          "timestamp": 1796602965.252585,
+          "price_usd": 0.0001769,
+          "liquidity_usd": 28492.59
+        },
+        {
+          "timestamp": 1796602995.9266374,
+          "price_usd": 0.0001822,
+          "liquidity_usd": 28934.01
+        }
+      ],
+      "liquidity_drain_hits": 0,
+      "benchmark_exit_reason": "hard_stop_loss",
+      "benchmark_exit_timestamp": 1796602843.6169448,
+      "benchmark_exit_price_usd": 0.0001634,
+      "benchmark_exit_liquidity_usd": 27339.54,
+      "benchmark_exit_after_slippage_pnl_pct": -12.449768456504264
+    },
+    "Acta4Z1rzwyv8ZQxzmqAmjsSGfouJD5Z4EyP1LX8pump": {
+      "symbol": "QROLL",
+      "entry_price": 0.0005222174999999999,
+      "entry_time": 1796602752.7990873,
+      "entry_liquidity": 48069.46,
+      "peak_price": 0.0005564,
+      "signal_score": 49.94490909090909,
+      "trailing_armed": false,
+      "components": {
+        "momentum": -1.1460000000000001,
+        "hourly_bonus": -1.736,
+        "short_term_bonus": 0.5899999999999999,
+        "buy_pressure": 1.0909090909090913,
+        "momentum_m5_pct": -6.94,
+        "momentum_h1_pct": -4.34,
+        "buy_sell_ratio": 1.1818181818181819,
+        "liquidity_usd": 48069.46,
+        "volume_h1_usd": 23580.08,
+        "market_cap_usd": 514367.0,
+        "liquidity_to_mcap_ratio": 0.09345362358005081
+      },
+      "prospective_entry_filters": [
+        "score_band_35_50_v1",
+        "weak_trend_recovery_v1"
+      ],
+      "price_history": [
+        {
+          "timestamp": 1796602752.7990873,
+          "price_usd": 0.0005145,
+          "liquidity_usd": 48069.46
+        },
+        {
+          "timestamp": 1796602783.0580966,
+          "price_usd": 0.0005345,
+          "liquidity_usd": 48979.97
+        },
+        {
+          "timestamp": 1796602813.382216,
+          "price_usd": 0.0005422,
+          "liquidity_usd": 49342.68
+        },
+        {
+          "timestamp": 1796602843.6329637,
+          "price_usd": 0.0005394,
+          "liquidity_usd": 49210.19
+        },
+        {
+          "timestamp": 1796602873.9297886,
+          "price_usd": 0.000542,
+          "liquidity_usd": 49331.23
+        },
+        {
+          "timestamp": 1796602904.3823307,
+          "price_usd": 0.0005502,
+          "liquidity_usd": 49713.66
+        },
+        {
+          "timestamp": 1796602934.9999788,
+          "price_usd": 0.0005445,
+          "liquidity_usd": 49449.93
+        },
+        {
+          "timestamp": 1796602965.2525873,
+          "price_usd": 0.0005564,
+          "liquidity_usd": 49997.55
+        },
+        {
+          "timestamp": 1796602995.9266398,
+          "price_usd": 0.0005545,
+          "liquidity_usd": 49910.25
+        }
+      ],
+      "liquidity_drain_hits": 0
+    },
+    "3D4uB96U3ieoC6VcscDDSq1LmikkgsiRqujfNYvhpump": {
+      "symbol": "LAURA",
+      "entry_price": 2.7374549999999997e-05,
+      "entry_time": 1796602752.7991152,
+      "entry_liquidity": 14164.51,
+      "peak_price": 2.7374549999999997e-05,
+      "signal_score": 47.24830769230769,
+      "trailing_armed": false,
+      "components": {
+        "momentum": -2.443999999999999,
+        "hourly_bonus": -10.232,
+        "short_term_bonus": 7.788,
+        "buy_pressure": -0.30769230769230793,
+        "momentum_m5_pct": -0.51,
+        "momentum_h1_pct": -25.58,
+        "buy_sell_ratio": 0.9487179487179487,
+        "liquidity_usd": 14164.51,
+        "volume_h1_usd": 36334.37,
+        "market_cap_usd": 26974.0,
+        "liquidity_to_mcap_ratio": 0.5251171498480018
       },
       "prospective_entry_filters": [
         "score_band_35_50_v1"
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.4837174,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602752.7991152,
+          "price_usd": 2.697e-05,
+          "liquidity_usd": 14164.51
         },
         {
-          "timestamp": 1796590824.9521227,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602783.0581007,
+          "price_usd": 2.569e-05,
+          "liquidity_usd": 13779.39
         },
         {
-          "timestamp": 1796590855.4096394,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602813.3822188,
+          "price_usd": 2.589e-05,
+          "liquidity_usd": 13842.46
         },
         {
-          "timestamp": 1796590886.030043,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602843.6329737,
+          "price_usd": 2.64e-05,
+          "liquidity_usd": 13992.81
         },
         {
-          "timestamp": 1796590916.2891076,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602873.9297922,
+          "price_usd": 2.644e-05,
+          "liquidity_usd": 14008.71
         },
         {
-          "timestamp": 1796590946.6116014,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602904.3823335,
+          "price_usd": 2.646e-05,
+          "liquidity_usd": 14014.39
         },
         {
-          "timestamp": 1796590976.8799868,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602934.9999819,
+          "price_usd": 2.539e-05,
+          "liquidity_usd": 13692.99
         },
         {
-          "timestamp": 1796591007.174979,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
+          "timestamp": 1796602965.2525902,
+          "price_usd": 2.641e-05,
+          "liquidity_usd": 14000.8
         },
         {
-          "timestamp": 1796591037.4426823,
-          "price_usd": 3.468e-06,
-          "liquidity_usd": 3091.27
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "6ErKKH2FAwAuCddkAXayz9qyevh1V5Wni3QS3fZ9TNs4": {
-      "symbol": "UNKNOWN",
-      "entry_price": 2.5781e-05,
-      "entry_time": 1796590794.4837344,
-      "entry_liquidity": 11068.69,
-      "peak_price": 7.919e-05,
-      "signal_score": 15.829,
-      "trailing_armed": true,
-      "components": {
-        "momentum": -35.296,
-        "hourly_bonus": -10.296,
-        "short_term_bonus": -25.0,
-        "buy_pressure": 1.125,
-        "momentum_m5_pct": 31.74,
-        "momentum_h1_pct": -25.74,
-        "buy_sell_ratio": 1.1875,
-        "liquidity_usd": 11068.69,
-        "volume_h1_usd": 30112.84,
-        "market_cap_usd": 25401.0,
-        "liquidity_to_mcap_ratio": 0.43575804102200705
-      },
-      "prospective_entry_filters": [],
-      "price_history": [
-        {
-          "timestamp": 1796590794.4837344,
-          "price_usd": 2.54e-05,
-          "liquidity_usd": 11068.69
-        },
-        {
-          "timestamp": 1796590824.9521244,
-          "price_usd": 2.55e-05,
-          "liquidity_usd": 11076.93
-        },
-        {
-          "timestamp": 1796590855.4096413,
-          "price_usd": 2.661e-05,
-          "liquidity_usd": 11314.96
-        },
-        {
-          "timestamp": 1796590886.0300455,
-          "price_usd": 2.59e-05,
-          "liquidity_usd": 11164.43
-        },
-        {
-          "timestamp": 1796590916.2891095,
-          "price_usd": 2.63e-05,
-          "liquidity_usd": 11249.97
-        },
-        {
-          "timestamp": 1796590946.611604,
-          "price_usd": 2.717e-05,
-          "liquidity_usd": 11443.7
-        },
-        {
-          "timestamp": 1796590976.8799887,
-          "price_usd": 2.724e-05,
-          "liquidity_usd": 11456.12
-        },
-        {
-          "timestamp": 1796591007.174981,
-          "price_usd": 5.638e-05,
-          "liquidity_usd": 16531.32
-        },
-        {
-          "timestamp": 1796591037.4426847,
-          "price_usd": 7.919e-05,
-          "liquidity_usd": 19710.66
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "Acta4Z1rzwyv8ZQxzmqAmjsSGfouJD5Z4EyP1LX8pump": {
-      "symbol": "QROLL",
-      "entry_price": 0.000551551,
-      "entry_time": 1796590794.602175,
-      "entry_liquidity": 49628.57,
-      "peak_price": 0.0005598,
-      "signal_score": 55.48181818181818,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 7.3,
-        "hourly_bonus": -1.4720000000000002,
-        "short_term_bonus": 8.772,
-        "buy_pressure": -1.818181818181818,
-        "momentum_m5_pct": 0.31,
-        "momentum_h1_pct": -3.68,
-        "buy_sell_ratio": 0.696969696969697,
-        "liquidity_usd": 49628.57,
-        "volume_h1_usd": 27849.09,
-        "market_cap_usd": 543280.0,
-        "liquidity_to_mcap_ratio": 0.09134989324105433
-      },
-      "prospective_entry_filters": [
-        "score_band_50_60_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.602175,
-          "price_usd": 0.0005434,
-          "liquidity_usd": 49628.57
-        },
-        {
-          "timestamp": 1796590824.9521263,
-          "price_usd": 0.0005548,
-          "liquidity_usd": 50155.51
-        },
-        {
-          "timestamp": 1796590855.4096427,
-          "price_usd": 0.0005502,
-          "liquidity_usd": 49943.19
-        },
-        {
-          "timestamp": 1796590886.030048,
-          "price_usd": 0.0005415,
-          "liquidity_usd": 49541.18
-        },
-        {
-          "timestamp": 1796590916.2891111,
-          "price_usd": 0.0005454,
-          "liquidity_usd": 49723.12
-        },
-        {
-          "timestamp": 1796590946.6116066,
-          "price_usd": 0.0005484,
-          "liquidity_usd": 49862.75
-        },
-        {
-          "timestamp": 1796590976.8799908,
-          "price_usd": 0.0005598,
-          "liquidity_usd": 50390.11
-        },
-        {
-          "timestamp": 1796591007.1749835,
-          "price_usd": 0.0005366,
-          "liquidity_usd": 49312.26
-        },
-        {
-          "timestamp": 1796591037.4426875,
-          "price_usd": 0.0005304,
-          "liquidity_usd": 48962.01
-        }
-      ],
-      "liquidity_drain_hits": 0
-    },
-    "B43vdHnvtyB4b1jhBwFTAwCvG9apTM8QZtcwEufpump": {
-      "symbol": "USAID",
-      "entry_price": 0.001083005,
-      "entry_time": 1796590794.6021957,
-      "entry_liquidity": 70565.62,
-      "peak_price": 0.001222,
-      "signal_score": 80.83091412742382,
-      "trailing_armed": true,
-      "components": {
-        "momentum": 31.16,
-        "hourly_bonus": 20.0,
-        "short_term_bonus": 11.16,
-        "buy_pressure": -0.3290858725761776,
-        "momentum_m5_pct": 3.7,
-        "momentum_h1_pct": 245.0,
-        "buy_sell_ratio": 0.9451523545706371,
-        "liquidity_usd": 70565.62,
-        "volume_h1_usd": 963533.59,
-        "market_cap_usd": 1067119.0,
-        "liquidity_to_mcap_ratio": 0.06612722667293901
-      },
-      "prospective_entry_filters": [
-        "score_band_80_100_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.6021957,
-          "price_usd": 0.001067,
-          "liquidity_usd": 70565.62
-        },
-        {
-          "timestamp": 1796590824.9521277,
-          "price_usd": 0.001105,
-          "liquidity_usd": 71905.48
-        },
-        {
-          "timestamp": 1796590855.4096446,
-          "price_usd": 0.001161,
-          "liquidity_usd": 73899.68
-        },
-        {
-          "timestamp": 1796590886.03005,
-          "price_usd": 0.001219,
-          "liquidity_usd": 75897.95
-        },
-        {
-          "timestamp": 1796590916.2891128,
-          "price_usd": 0.001222,
-          "liquidity_usd": 76172.27
-        },
-        {
-          "timestamp": 1796590946.6116087,
-          "price_usd": 0.001193,
-          "liquidity_usd": 75441.65
-        },
-        {
-          "timestamp": 1796590976.8799925,
-          "price_usd": 0.001194,
-          "liquidity_usd": 75628.14
-        },
-        {
-          "timestamp": 1796591007.1749854,
-          "price_usd": 0.001173,
-          "liquidity_usd": 75245.95
-        },
-        {
-          "timestamp": 1796591037.4426894,
-          "price_usd": 0.001171,
-          "liquidity_usd": 75176.39
-        }
-      ],
-      "liquidity_drain_hits": 0,
-      "benchmark_exit_reason": "trailing_stop",
-      "benchmark_exit_timestamp": 1796591007.1749854,
-      "benchmark_exit_price_usd": 0.001173,
-      "benchmark_exit_liquidity_usd": 75245.95,
-      "benchmark_exit_after_slippage_pnl_pct": 6.1435542772193985
-    },
-    "EFUXB51cysVms5T4Qc8h8xGJL8CVGLKv3UHgDSLsguYU": {
-      "symbol": "Zpepe",
-      "entry_price": 0.00017376799999999998,
-      "entry_time": 1796590794.6022127,
-      "entry_liquidity": 27417.24,
-      "peak_price": 0.0001782,
-      "signal_score": 80.495,
-      "trailing_armed": false,
-      "components": {
-        "momentum": 18.495,
-        "hourly_bonus": 11.920000000000002,
-        "short_term_bonus": 6.574999999999999,
-        "buy_pressure": 12.0,
-        "momentum_m5_pct": -2.95,
-        "momentum_h1_pct": 29.8,
-        "buy_sell_ratio": 3.4,
-        "liquidity_usd": 27417.24,
-        "volume_h1_usd": 7664.26,
-        "market_cap_usd": 171233.0,
-        "liquidity_to_mcap_ratio": 0.16011656631607227
-      },
-      "prospective_entry_filters": [
-        "score_band_80_100_v1",
-        "moderate_pullback_v1",
-        "broad_pullback_v1"
-      ],
-      "price_history": [
-        {
-          "timestamp": 1796590794.6022127,
-          "price_usd": 0.0001712,
-          "liquidity_usd": 27417.24
-        },
-        {
-          "timestamp": 1796590824.9521296,
-          "price_usd": 0.000177,
-          "liquidity_usd": 27880.44
-        },
-        {
-          "timestamp": 1796590855.4096465,
-          "price_usd": 0.0001769,
-          "liquidity_usd": 27857.86
-        },
-        {
-          "timestamp": 1796590886.0300527,
-          "price_usd": 0.0001771,
-          "liquidity_usd": 27872.78
-        },
-        {
-          "timestamp": 1796590916.2891154,
-          "price_usd": 0.0001775,
-          "liquidity_usd": 27902.58
-        },
-        {
-          "timestamp": 1796590946.6116114,
-          "price_usd": 0.0001782,
-          "liquidity_usd": 28004.54
-        },
-        {
-          "timestamp": 1796590976.879995,
-          "price_usd": 0.000174,
-          "liquidity_usd": 27673.39
-        },
-        {
-          "timestamp": 1796591007.1855695,
-          "price_usd": 0.000174,
-          "liquidity_usd": 27673.39
-        },
-        {
-          "timestamp": 1796591037.4426913,
-          "price_usd": 0.0001681,
-          "liquidity_usd": 27207.26
+          "timestamp": 1796602995.9266422,
+          "price_usd": 2.73e-05,
+          "liquidity_usd": 14262.89
         }
       ],
       "liquidity_drain_hits": 0
     },
     "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9": {
       "symbol": "GIGA",
-      "entry_price": 0.00122612,
-      "entry_time": 1796590794.6022289,
-      "entry_liquidity": 955658.94,
-      "peak_price": 0.00122612,
-      "signal_score": 58.488,
+      "entry_price": 0.00121394,
+      "entry_time": 1796602752.7991345,
+      "entry_liquidity": 945459.36,
+      "peak_price": 0.00121394,
+      "signal_score": 59.152,
       "trailing_armed": false,
       "components": {
-        "momentum": 8.488,
-        "hourly_bonus": -0.08000000000000002,
-        "short_term_bonus": 8.568,
+        "momentum": 9.152000000000001,
+        "hourly_bonus": 0.236,
+        "short_term_bonus": 8.916,
         "buy_pressure": 0.0,
-        "momentum_m5_pct": 0.14,
-        "momentum_h1_pct": -0.2,
+        "momentum_m5_pct": 0.43,
+        "momentum_h1_pct": 0.59,
         "buy_sell_ratio": 1.0,
-        "liquidity_usd": 955658.94,
-        "volume_h1_usd": 923.09,
-        "market_cap_usd": 11604367.0,
-        "liquidity_to_mcap_ratio": 0.08235338816843693
+        "liquidity_usd": 945459.36,
+        "volume_h1_usd": 892.1,
+        "market_cap_usd": 11491086.0,
+        "liquidity_to_mcap_ratio": 0.0822776332889685
       },
       "prospective_entry_filters": [
-        "score_band_50_60_v1"
+        "score_band_50_60_v1",
+        "broad_pullback_v1"
       ],
       "price_history": [
         {
-          "timestamp": 1796590794.6022289,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602752.7991345,
+          "price_usd": 0.001196,
+          "liquidity_usd": 945459.36
         },
         {
-          "timestamp": 1796590824.952131,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602783.0581043,
+          "price_usd": 0.001196,
+          "liquidity_usd": 945459.36
         },
         {
-          "timestamp": 1796590855.4096484,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602813.3822212,
+          "price_usd": 0.001196,
+          "liquidity_usd": 945459.36
         },
         {
-          "timestamp": 1796590886.0300548,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602843.6329782,
+          "price_usd": 0.001196,
+          "liquidity_usd": 945459.36
         },
         {
-          "timestamp": 1796590916.2891178,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602873.9297953,
+          "price_usd": 0.001196,
+          "liquidity_usd": 945459.36
         },
         {
-          "timestamp": 1796590946.6116135,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602904.382336,
+          "price_usd": 0.001196,
+          "liquidity_usd": 945459.36
         },
         {
-          "timestamp": 1796590976.8799973,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602934.999984,
+          "price_usd": 0.001188,
+          "liquidity_usd": 941803.83
         },
         {
-          "timestamp": 1796591007.1855772,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602965.2525928,
+          "price_usd": 0.001188,
+          "liquidity_usd": 941685.8
         },
         {
-          "timestamp": 1796591037.4426935,
-          "price_usd": 0.001208,
-          "liquidity_usd": 955658.94
+          "timestamp": 1796602995.9266448,
+          "price_usd": 0.001188,
+          "liquidity_usd": 941685.8
         }
       ],
       "liquidity_drain_hits": 0
@@ -3805,20 +3854,21 @@
   },
   "blacklist": [],
   "trade_count": 71,
-  "scan_count": 666,
+  "scan_count": 667,
   "version": "v21-live-price",
   "peak_equity": 1000.0,
-  "last_run": "2026-12-06T20:59:54Z",
+  "last_run": "2026-12-07T00:19:12Z",
   "shadow_scan_diagnostics": {
-    "timestamp": "2026-12-06T20:59:54Z",
-    "candidate_count": 79,
+    "timestamp": "2026-12-07T00:19:12Z",
+    "candidate_count": 77,
     "filter_passed": 24,
     "shadow_opened": 24,
     "rejections": {
       "shadow_liq_mcap_ratio:0.001": 1,
-      "pair_data_unavailable": 10,
-      "shadow_low_activity": 3,
-      "shadow_low_volume_h1:0": 1
+      "pair_data_unavailable": 7,
+      "shadow_low_volume_h1:0": 1,
+      "shadow_low_volume_h1:16": 1,
+      "shadow_low_activity": 5
     }
   },
   "paper_scan_diagnostics": {
@@ -3934,7 +3984,7 @@
       "whale_weak_momentum_h1:-27.6%": 1
     }
   },
-  "last_position_monitor": "2026-12-06T21:03:57Z",
+  "last_position_monitor": "2026-12-07T00:23:15Z",
   "shadow_completed_mints": [
     "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
     "ABp2bT8ovFYYY8etNQmJauRDXgk3tYkt2jpmGqZSpump",
