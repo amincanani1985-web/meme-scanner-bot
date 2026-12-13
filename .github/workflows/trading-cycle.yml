@@ -109,6 +109,7 @@ jobs:
           done
 
       - name: Run scanner tests 10 times
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
@@ -119,6 +120,7 @@ jobs:
           done
 
       - name: Run isolated paper scenario lab
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
