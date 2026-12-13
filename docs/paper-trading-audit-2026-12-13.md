@@ -22,7 +22,7 @@ Source: `paper_account/trades_log.csv` and `paper_account/state.json`.
 | Initial equity | $1,000.00 |
 | Current equity | $965.6679 |
 | Drawdown from initial equity | 3.43% |
-| Progress toward 200 independent trades | 71 / 200 |
+| Progress toward 200 completed paper trades | 71 / 200 |
 
 ### Exit-reason contribution
 
@@ -99,7 +99,7 @@ No scanner threshold, position size, stop-loss, trailing-stop, or live-trading b
 2. Measure the percentage of new prospective quote paths that meet the 9-sample, 900-second duration, and 240-second maximum-gap requirements.
 3. Build a larger prospective cohort tagged at entry; do not mix it with untagged historical paths for candidate selection.
 4. Require a profitable training segment and a separate untouched chronological holdout after slippage and fee assumptions.
-5. Continue toward 200 real, independent paper trades; do not synthesize trades to reach the target.
+5. Continue toward 200 completed quote-backed paper trades; do not synthesize trades to reach the target.
 6. Keep live trading disabled until all validation gates pass and are reviewed.
 
 **Conclusion:** the immediate engineering priority is better prospective data continuity, not another indicator or a looser entry/exit threshold. The present evidence does not justify real-money trading.
