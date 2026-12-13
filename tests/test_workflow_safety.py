@@ -215,6 +215,15 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn("for cycle in $(seq 1 10)", workflow)
         self.assertIn("Reached the 10-cycle validation limit", workflow)
 
+    def test_scheduled_paper_cycles_skip_duplicate_ci_and_scenario_work(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        tests = workflow.split("- name: Run scanner tests 10 times", 1)[1].split("\n      - name:", 1)[0]
+        scenario = workflow.split("- name: Run isolated paper scenario lab", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("if: github.event_name == 'pull_request' || github.event_name == 'push'", tests)
+        self.assertIn("if: github.event_name == 'pull_request' || github.event_name == 'push'", scenario)
+        self.assertIn("Run scanner tests 10 times", workflow)
+        self.assertIn("Run canonical test suite 10 times", (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
