@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-13  
 **Repository:** `amincanani1985-web/meme-scanner-bot`  
-**Scope:** isolated paper account ledgers and the latest completed GitHub Actions cycle.  
+**Scope:** isolated paper account ledgers and the latest completed GitHub Actions cycle. The committed data snapshot is from 2026-12-13 02:22 UTC.  
 **Safety:** research and paper trading only. No live order path or trading threshold was enabled by this audit.
 
 ## Executive result
@@ -103,3 +103,15 @@ No scanner threshold, position size, stop-loss, trailing-stop, or live-trading b
 6. Keep live trading disabled until all validation gates pass and are reviewed.
 
 **Conclusion:** the immediate engineering priority is better prospective data continuity, not another indicator or a looser entry/exit threshold. The present evidence does not justify real-money trading.
+
+
+## 7. Implementation verification
+
+The workflow-safety test was added first and failed against the old workflow as expected. After the event gates were added:
+
+- Scanner CI: 277 tests passed in 10 consecutive runs.
+- Scanner validation: full unit suite passed in 3 runs.
+- Trading-cycle pull-request workflow: passed, including the deterministic scenario lab and stored-data research smoke test.
+- The two validation steps remain active for pull requests and code pushes; scheduled/manual operational cycles skip them.
+
+The PR is open and has not been merged. Therefore the shorter scheduled-cycle runtime is an expected result based on the measured 142-second reduction, not yet a production measurement. The main branch's scheduled behavior remains unchanged until merge.
