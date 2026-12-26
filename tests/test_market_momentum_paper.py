@@ -456,6 +456,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
     def test_quote_entry_rejects_round_trip_cost_above_half_percent_limit(self):
         from market_momentum_paper import open_quote_paper_position, USDC_MINT
         class Quotes:
+            sol_price_usd = 100.0
             def __init__(self): self.calls = 0
             def quote(self, input_mint, output_mint, amount):
                 self.calls += 1
