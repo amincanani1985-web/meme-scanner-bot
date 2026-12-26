@@ -204,6 +204,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertEqual(parsed["price_impact_pct"], -0.7)
         self.assertEqual(parsed["signature_fee_lamports"], 5000)
         self.assertEqual(parsed["prioritization_fee_lamports"], 0)
+        self.assertTrue(parsed["priority_fee_known"])
         with self.assertRaises(ValueError):
             parse_jupiter_quote({**payload, "transaction": "base64-tx"}, "USDC", "TOKEN", 2000000)
         with self.assertRaises(ValueError):
@@ -235,6 +236,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertAlmostEqual(result["minimum_exit_usd"], 2.079)
         self.assertAlmostEqual(result["minimum_net_pnl_usd"], 0.078)
         self.assertEqual(result["network_fee_lamports"], 10_000)
+        self.assertTrue(result["network_fee_complete"])
         self.assertAlmostEqual(result["network_fee_usd"], 0.001)
         with self.assertRaises(ValueError):
             calculate_quote_pnl(entry, {**exit_quote, "in_amount": 500_000})
@@ -270,7 +272,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
         client.quote("USDC", "TOKEN", 2_000_000)
         self.assertEqual(len(session.calls), 2)
         self.assertEqual(session.calls[0][1]["params"]["amount"], 2_000_000)
-        self.assertEqual(session.calls[0][1]["params"]["priorityFeeLamports"], 0)
+        self.assertNotIn("priorityFeeLamports", session.calls[0][1]["params"])
         self.assertNotIn("taker", session.calls[0][1]["params"])
         self.assertNotIn("x-api-key", session.calls[0][1]["headers"])
         self.assertGreaterEqual(sum(sleeps), 2.0)
@@ -288,6 +290,9 @@ class JupiterQuotePaperTests(unittest.TestCase):
                     "in_amount": 2_000_000, "out_amount": 500_000,
                     "min_out_amount": 490_000, "price_impact_pct": -3.2,
                     "fee_bps": 10,
+                    "signature_fee_lamports": 5000,
+                    "prioritization_fee_lamports": 0,
+                    "rent_fee_lamports": 0,
                     "signature_fee_lamports": 5000,
                     "prioritization_fee_lamports": 0,
                     "rent_fee_lamports": 0,
