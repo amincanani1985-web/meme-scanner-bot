@@ -1,0 +1,561 @@
+#!/usr/bin/env python3
+"""Independent, zero-cost Solana market-momentum paper-trading pilot.
+
+Uses public DexScreener market snapshots only. It never signs transactions,
+requests wallet permissions, or submits real orders. Its ledger is separate
+from the historical paper account and does not alter the production entry lock.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+API = "https://api.dexscreener.com"
+DISCOVERY_FEEDS = (
+    "/token-boosts/latest/v1",
+    "/token-boosts/top/v1",
+    "/token-profiles/latest/v1",
+    "/token-profiles/recent/v1",
+)
+SEARCH_TERMS = (
+    "2027", "Pyon", "ZOGE", "Imagine", "USELESS", "TAPP",
+    "BONK", "WIF", "POPCAT", "PONKE",
+)
+DEFAULT_CONFIG = {
+    "min_liquidity_usd": 15000.0,
+    "min_volume_h1_usd": 5000.0,
+    "min_pair_age_seconds": 900.0,
+    "min_liquidity_mcap_ratio": 0.05,
+    "min_m5_buys": 3,
+    "min_m5_sells": 2,
+    "min_buy_sell_ratio": 1.25,
+    "min_m5_change_pct": -3.0,
+    "max_m5_change_pct": 6.0,
+    "min_h1_change_pct": 0.5,
+    "max_h1_change_pct": 30.0,
+    "entry_slippage_bps": 150.0,
+    "exit_slippage_bps": 200.0,
+    "fee_reserve_pct": 1.0,
+    "stop_loss_pct": 6.0,
+    "take_profit_arm_pct": 8.0,
+    "trailing_stop_pct": 4.0,
+    "max_hold_seconds": 180.0,
+}
+
+
+def _number(value: Any, default: float | None = None) -> float | None:
+    if isinstance(value, bool):
+        return default
+    try:
+        result = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return result if math.isfinite(result) else default
+
+
+def _utc(ts: float | None = None) -> str:
+    return datetime.fromtimestamp(ts or time.time(), timezone.utc).isoformat()
+
+
+def evaluate_candidate(
+    pair: dict[str, Any],
+    now_ms: int | None = None,
+    config: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Apply a transparent market-only entry screen to one Solana DEX pair."""
+    cfg = {**DEFAULT_CONFIG, **(config or {})}
+    if not isinstance(pair, dict) or pair.get("chainId") != "solana":
+        return {"eligible": False, "reason": "wrong_chain_or_pair"}
+    base = pair.get("baseToken") or {}
+    mint = base.get("address") if isinstance(base, dict) else None
+    price = _number(pair.get("priceUsd"))
+    liquidity = _number((pair.get("liquidity") or {}).get("usd"))
+    volume_h1 = _number((pair.get("volume") or {}).get("h1"))
+    market_cap = _number(pair.get("marketCap") or pair.get("fdv"))
+    created_ms = _number(pair.get("pairCreatedAt"))
+    if not mint or price is None or price <= 0 or liquidity is None or volume_h1 is None:
+        return {"eligible": False, "reason": "invalid_market_data"}
+    if market_cap is None or market_cap <= 0 or created_ms is None or created_ms <= 0:
+        return {"eligible": False, "reason": "missing_market_cap_or_pair_age"}
+
+    now_ms = int(time.time() * 1000) if now_ms is None else int(now_ms)
+    age_seconds = max(0.0, (now_ms - int(created_ms)) / 1000.0)
+    if age_seconds < cfg["min_pair_age_seconds"]:
+        return {"eligible": False, "reason": "pair_too_new", "mint": mint}
+    if liquidity < cfg["min_liquidity_usd"]:
+        return {"eligible": False, "reason": "low_liquidity", "mint": mint}
+    if volume_h1 < cfg["min_volume_h1_usd"]:
+        return {"eligible": False, "reason": "low_volume_h1", "mint": mint}
+    liq_mcap_ratio = liquidity / market_cap
+    if liq_mcap_ratio < cfg["min_liquidity_mcap_ratio"]:
+        return {"eligible": False, "reason": "thin_liquidity_vs_market_cap", "mint": mint}
+
+    changes = pair.get("priceChange") or {}
+    m5 = _number(changes.get("m5"), 0.0)
+    h1 = _number(changes.get("h1"), 0.0)
+    if m5 < cfg["min_m5_change_pct"]:
+        return {"eligible": False, "reason": "falling_m5", "mint": mint}
+    if m5 > cfg["max_m5_change_pct"]:
+        return {"eligible": False, "reason": "overextended_m5", "mint": mint}
+    if h1 < cfg["min_h1_change_pct"]:
+        return {"eligible": False, "reason": "negative_h1", "mint": mint}
+    if h1 > cfg["max_h1_change_pct"]:
+        return {"eligible": False, "reason": "overextended_h1", "mint": mint}
+
+    txns = pair.get("txns") or {}
+    m5_txns = txns.get("m5") or {}
+    buys = int(_number(m5_txns.get("buys"), 0.0) or 0)
+    sells = int(_number(m5_txns.get("sells"), 0.0) or 0)
+    ratio = buys / max(sells, 1)
+    if ratio < cfg["min_buy_sell_ratio"]:
+        return {"eligible": False, "reason": "weak_buy_pressure", "mint": mint}
+    if buys < cfg["min_m5_buys"] or sells < cfg["min_m5_sells"]:
+        return {"eligible": False, "reason": "low_m5_activity", "mint": mint}
+
+    # Ranking only: not a probability, expected return, or buy recommendation.
+    breadth = min(1.0, (buys + sells) / 30.0)
+    pressure = min(1.0, max(0.0, (ratio - 1.0) / 2.0))
+    momentum = max(0.0, 1.0 - abs(m5 - 1.5) / 9.0)
+    trend = min(1.0, max(0.0, h1 / 20.0))
+    depth = min(1.0, liquidity / 100000.0)
+    score = round(100.0 * (
+        0.20 * breadth + 0.25 * pressure + 0.20 * momentum
+        + 0.20 * trend + 0.15 * depth
+    ), 3)
+    return {
+        "eligible": True,
+        "reason": "qualified",
+        "mint": mint,
+        "symbol": str(base.get("symbol") or mint[:8]).strip(),
+        "name": str(base.get("name") or ""),
+        "price_usd": price,
+        "liquidity_usd": liquidity,
+        "volume_h1_usd": volume_h1,
+        "market_cap_usd": market_cap,
+        "liquidity_mcap_ratio": round(liq_mcap_ratio, 6),
+        "pair_age_seconds": round(age_seconds, 1),
+        "m5_change_pct": m5,
+        "h1_change_pct": h1,
+        "m5_buys": buys,
+        "m5_sells": sells,
+        "buy_sell_ratio": round(ratio, 4),
+        "score": score,
+        "pair_address": pair.get("pairAddress"),
+        "observed_at": _utc(now_ms / 1000.0),
+    }
+
+
+def select_candidates(
+    pairs: list[dict[str, Any]],
+    now_ms: int | None = None,
+    max_candidates: int = 3,
+    config: dict[str, float] | None = None,
+) -> list[dict[str, Any]]:
+    """Deduplicate by mint, keep the deepest pair, and rank only qualified pairs."""
+    best_by_mint: dict[str, dict[str, Any]] = {}
+    for pair in pairs or []:
+        if not isinstance(pair, dict) or pair.get("chainId") != "solana":
+            continue
+        base = pair.get("baseToken") or {}
+        mint = base.get("address") if isinstance(base, dict) else None
+        if not isinstance(mint, str) or not mint:
+            continue
+        current = best_by_mint.get(mint)
+        liq = _number((pair.get("liquidity") or {}).get("usd"), 0.0) or 0.0
+        old_liq = _number((current or {}).get("liquidity", {}).get("usd"), 0.0) or 0.0
+        if current is None or liq > old_liq:
+            best_by_mint[mint] = pair
+
+    qualified = []
+    for pair in best_by_mint.values():
+        result = evaluate_candidate(pair, now_ms=now_ms, config=config)
+        if result.get("eligible"):
+            qualified.append(result)
+    qualified.sort(key=lambda item: (item["score"], item["liquidity_usd"]), reverse=True)
+    return qualified[:max(0, int(max_candidates))]
+
+
+def new_account(initial_equity: float = 1000.0) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "mode": "independent_market_momentum_paper",
+        "research_only": True,
+        "live_trading_authorized": False,
+        "initial_equity": float(initial_equity),
+        "cash": float(initial_equity),
+        "equity": float(initial_equity),
+        "positions": {},
+        "closed_trades": [],
+        "created_at": _utc(),
+        "last_updated_at": _utc(),
+    }
+
+
+def open_paper_positions(
+    account: dict[str, Any],
+    candidates: list[dict[str, Any]],
+    now: float | None = None,
+    position_size_usd: float = 5.0,
+    max_positions: int = 3,
+    config: dict[str, float] | None = None,
+) -> list[dict[str, Any]]:
+    cfg = {**DEFAULT_CONFIG, **(config or {})}
+    now = time.time() if now is None else float(now)
+    size = max(0.0, float(position_size_usd))
+    max_positions = max(0, int(max_positions))
+    opened = []
+    positions = account.setdefault("positions", {})
+    for candidate in candidates or []:
+        if len(positions) >= max_positions or size <= 0:
+            break
+        if not isinstance(candidate, dict) or not candidate.get("eligible"):
+            continue
+        mint = str(candidate.get("mint") or "")
+        price = _number(candidate.get("price_usd"))
+        if not mint or mint in positions or price is None or price <= 0:
+            continue
+        cash = _number(account.get("cash"), 0.0) or 0.0
+        if cash < size:
+            break
+        entry_price = price * (1.0 + cfg["entry_slippage_bps"] / 10000.0)
+        position = {
+            "mint": mint,
+            "symbol": candidate.get("symbol") or mint[:8],
+            "entry_time": now,
+            "entry_price": entry_price,
+            "last_price": price,
+            "peak_price": price,
+            "units": size / entry_price,
+            "cost_basis_usd": size,
+            "score": candidate.get("score"),
+            "entry_liquidity_usd": candidate.get("liquidity_usd"),
+            "entry_m5_change_pct": candidate.get("m5_change_pct"),
+            "entry_h1_change_pct": candidate.get("h1_change_pct"),
+            "entry_buy_sell_ratio": candidate.get("buy_sell_ratio"),
+            "status": "open",
+        }
+        positions[mint] = position
+        account["cash"] = round(cash - size, 8)
+        opened.append(dict(position))
+    account["last_updated_at"] = _utc(now)
+    _refresh_equity(account, cfg)
+    return opened
+
+
+def _position_mark(position: dict[str, Any], config: dict[str, float]) -> float | None:
+    price = _number(position.get("last_price"))
+    if price is None or price <= 0:
+        return None
+    exit_price = price * (1.0 - config["exit_slippage_bps"] / 10000.0)
+    return position["units"] * exit_price * (1.0 - config["fee_reserve_pct"] / 100.0)
+
+
+def _refresh_equity(account: dict[str, Any], config: dict[str, float]) -> None:
+    cash = _number(account.get("cash"), 0.0) or 0.0
+    marked = sum(_position_mark(p, config) or 0.0 for p in account.get("positions", {}).values())
+    account["equity"] = round(cash + marked, 8)
+
+
+def update_positions(
+    account: dict[str, Any],
+    pairs_by_mint: dict[str, dict[str, Any]],
+    now: float | None = None,
+    force_close: bool = False,
+    config: dict[str, float] | None = None,
+) -> list[dict[str, Any]]:
+    cfg = {**DEFAULT_CONFIG, **(config or {})}
+    now = time.time() if now is None else float(now)
+    closed = []
+    positions = account.setdefault("positions", {})
+    for mint, position in list(positions.items()):
+        pair = pairs_by_mint.get(mint) if isinstance(pairs_by_mint, dict) else None
+        current_price = _number((pair or {}).get("priceUsd")) if isinstance(pair, dict) else None
+        if current_price is None or current_price <= 0:
+            continue
+        position["last_price"] = current_price
+        position["peak_price"] = max(
+            _number(position.get("peak_price"), current_price) or current_price,
+            current_price,
+        )
+        age = max(0.0, now - float(position["entry_time"]))
+        entry_price = float(position["entry_price"])
+        peak_return = (float(position["peak_price"]) / entry_price - 1.0) * 100.0
+        exit_price = current_price * (1.0 - cfg["exit_slippage_bps"] / 10000.0)
+        gross_return = (exit_price / entry_price - 1.0) * 100.0
+        net_return = gross_return - cfg["fee_reserve_pct"]
+        reason = None
+        if net_return <= -cfg["stop_loss_pct"]:
+            reason = "hard_stop_loss"
+        elif peak_return >= cfg["take_profit_arm_pct"] and (
+            current_price / float(position["peak_price"]) - 1.0
+        ) * 100.0 <= -cfg["trailing_stop_pct"]:
+            reason = "trailing_stop"
+        elif age >= cfg["max_hold_seconds"]:
+            reason = "max_hold_timeout"
+        elif force_close:
+            reason = "probe_window_end"
+        if reason is None:
+            continue
+
+        proceeds = float(position["units"]) * exit_price * (
+            1.0 - cfg["fee_reserve_pct"] / 100.0
+        )
+        cost = float(position["cost_basis_usd"])
+        pnl = proceeds - cost
+        trade = {
+            "mint": mint,
+            "symbol": position.get("symbol"),
+            "entry_time": _utc(float(position["entry_time"])),
+            "exit_time": _utc(now),
+            "entry_price": round(entry_price, 12),
+            "exit_price": round(exit_price, 12),
+            "position_size_usd": round(cost, 6),
+            "net_pnl_usd": round(pnl, 8),
+            "net_pnl_pct": round(pnl / cost * 100.0, 5) if cost else None,
+            "hold_seconds": round(age, 2),
+            "reason": reason,
+            "entry_score": position.get("score"),
+        }
+        account["cash"] = round(
+            (_number(account.get("cash"), 0.0) or 0.0) + proceeds, 8
+        )
+        account.setdefault("closed_trades", []).append(trade)
+        del positions[mint]
+        closed.append(trade)
+
+    account["last_updated_at"] = _utc(now)
+    _refresh_equity(account, cfg)
+    return closed
+
+
+def _request_json(session: Any, path: str, params: dict[str, Any] | None = None) -> Any:
+    import requests
+
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = session.get(
+                API + path,
+                params=params,
+                timeout=12,
+                headers={"User-Agent": "market-momentum-paper-pilot/1.0"},
+            )
+            if response.status_code == 429:
+                retry_after = _number(response.headers.get("Retry-After"), 2.0) or 2.0
+                time.sleep(min(8.0, max(1.0, retry_after)))
+                continue
+            response.raise_for_status()
+            return response.json()
+        except (requests.RequestException, ValueError) as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(1.0 + attempt)
+    raise RuntimeError(f"DexScreener request failed for {path}: {last_error}")
+
+
+def discover_mints(session: Any, limit: int = 90) -> tuple[list[str], dict[str, Any]]:
+    mints: list[str] = []
+    feed_status = []
+    for path in DISCOVERY_FEEDS:
+        try:
+            payload = _request_json(session, path)
+            found = [
+                item.get("tokenAddress")
+                for item in payload if isinstance(payload, list)
+                and isinstance(item, dict) and item.get("chainId") == "solana"
+            ] if isinstance(payload, list) else []
+            before = len(mints)
+            for mint in found:
+                if isinstance(mint, str) and mint and mint not in mints:
+                    mints.append(mint)
+            feed_status.append({"feed": path, "status": "ok", "new_mints": len(mints) - before})
+        except Exception as exc:
+            feed_status.append({"feed": path, "status": "error", "error": str(exc)[:180]})
+
+    search_status = []
+    for term in SEARCH_TERMS:
+        if len(mints) >= limit:
+            break
+        try:
+            payload = _request_json(session, "/latest/dex/search", {"q": term})
+            pairs = payload.get("pairs") if isinstance(payload, dict) else []
+            before = len(mints)
+            for pair in pairs if isinstance(pairs, list) else []:
+                if not isinstance(pair, dict) or pair.get("chainId") != "solana":
+                    continue
+                address = (pair.get("baseToken") or {}).get("address")
+                if isinstance(address, str) and address and address not in mints:
+                    mints.append(address)
+            search_status.append({"term": term, "status": "ok", "new_mints": len(mints) - before})
+        except Exception as exc:
+            search_status.append({"term": term, "status": "error", "error": str(exc)[:180]})
+    return mints[:limit], {"feeds": feed_status, "search": search_status}
+
+
+def fetch_pairs(session: Any, mints: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
+    pairs: list[dict[str, Any]] = []
+    errors = []
+    for offset in range(0, len(mints), 30):
+        chunk = mints[offset:offset + 30]
+        if not chunk:
+            continue
+        path = "/tokens/v1/solana/" + ",".join(chunk)
+        try:
+            payload = _request_json(session, path)
+            if isinstance(payload, list):
+                pairs.extend(
+                    pair for pair in payload
+                    if isinstance(pair, dict) and pair.get("chainId") == "solana"
+                )
+            else:
+                errors.append("unexpected_pair_response_shape")
+        except Exception as exc:
+            errors.append(str(exc)[:180])
+    return pairs, errors
+
+
+def collect_market_pairs(session: Any, limit: int = 90) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    mints, discovery = discover_mints(session, limit=limit)
+    pairs, errors = fetch_pairs(session, mints)
+    # Keep one deepest pair for each mint; selection applies all other filters.
+    best: dict[str, dict[str, Any]] = {}
+    for pair in pairs:
+        mint = (pair.get("baseToken") or {}).get("address")
+        if not mint:
+            continue
+        liquidity = _number((pair.get("liquidity") or {}).get("usd"), 0.0) or 0.0
+        old = best.get(mint)
+        old_liquidity = _number((old or {}).get("liquidity", {}).get("usd"), 0.0) or 0.0
+        if old is None or liquidity > old_liquidity:
+            best[mint] = pair
+    return list(best.values()), {
+        "discovered_mints": len(mints),
+        "pairs_received": len(pairs),
+        "unique_mints_with_pairs": len(best),
+        "pair_fetch_errors": errors,
+        "discovery": discovery,
+    }
+
+
+def run_live_probe(
+    duration_seconds: float = 120.0,
+    poll_seconds: float = 30.0,
+    max_positions: int = 3,
+    position_size_usd: float = 5.0,
+    session: Any = None,
+    sleep=time.sleep,
+) -> dict[str, Any]:
+    """Run a bounded live-data paper batch; close at the end of the observation window."""
+    import requests
+
+    session = session or requests.Session()
+    duration = max(0.0, float(duration_seconds))
+    poll = max(1.0, float(poll_seconds))
+    started = time.time()
+    deadline = started + duration
+    account = new_account()
+    pairs, collection = collect_market_pairs(session)
+    candidates = select_candidates(pairs, now_ms=int(started * 1000), max_candidates=max_positions)
+    opened = open_paper_positions(
+        account, candidates, now=started,
+        position_size_usd=position_size_usd, max_positions=max_positions,
+    )
+    observations = 0
+    latest_errors = []
+    while time.time() < deadline and account["positions"]:
+        sleep(min(poll, max(0.0, deadline - time.time())))
+        mints = list(account["positions"])
+        fresh_pairs, errors = fetch_pairs(session, mints)
+        latest_errors = errors
+        pairs_by_mint = {
+            (pair.get("baseToken") or {}).get("address"): pair
+            for pair in fresh_pairs if isinstance(pair, dict)
+        }
+        update_positions(account, pairs_by_mint, now=time.time())
+        observations += 1
+
+    # End-of-window closes are only recorded when a fresh exit quote exists.
+    if account["positions"]:
+        mints = list(account["positions"])
+        fresh_pairs, errors = fetch_pairs(session, mints)
+        latest_errors = errors
+        pairs_by_mint = {
+            (pair.get("baseToken") or {}).get("address"): pair
+            for pair in fresh_pairs if isinstance(pair, dict)
+        }
+        update_positions(
+            account, pairs_by_mint, now=time.time(), force_close=True
+        )
+        observations += 1
+
+    account["last_updated_at"] = _utc()
+    _refresh_equity(account, DEFAULT_CONFIG)
+    closed = account["closed_trades"]
+    report = {
+        "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
+        "generated_at": _utc(),
+        "duration_seconds": round(time.time() - started, 2),
+        "data_source": "public DexScreener API",
+        "api_key_required": False,
+        "research_only": True,
+        "live_trading_authorized": False,
+        "collection": collection,
+        "qualified_candidates": candidates,
+        "opened_positions": opened,
+        "closed_trades": closed,
+        "open_positions": list(account["positions"].values()),
+        "observations": observations,
+        "initial_equity_usd": account["initial_equity"],
+        "ending_equity_usd": account["equity"],
+        "net_pnl_usd": round(account["equity"] - account["initial_equity"], 8),
+        "closed_trade_count": len(closed),
+        "win_count": sum(1 for trade in closed if trade["net_pnl_usd"] > 0),
+        "loss_count": sum(1 for trade in closed if trade["net_pnl_usd"] < 0),
+        "latest_quote_errors": latest_errors,
+        "limitations": [
+            "This is a short paper probe, not a validated strategy or profitability claim.",
+            "DexScreener snapshots do not provide full wallet-level flow or a guaranteed executable fill.",
+            "Entry/exit slippage and fee reserve are conservative estimates, not measured fills.",
+            "No trade is forced: zero qualifying candidates means zero entries.",
+        ],
+    }
+    return {"account": account, "report": report}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--duration-seconds", type=float, default=120.0)
+    parser.add_argument("--poll-seconds", type=float, default=30.0)
+    parser.add_argument("--max-positions", type=int, default=3)
+    parser.add_argument("--position-size-usd", type=float, default=5.0)
+    parser.add_argument("--state-path", default="paper_account/market_momentum_paper_state.json")
+    parser.add_argument("--output", default="paper_account/market_momentum_paper_report.json")
+    args = parser.parse_args()
+    result = run_live_probe(
+        duration_seconds=args.duration_seconds,
+        poll_seconds=args.poll_seconds,
+        max_positions=args.max_positions,
+        position_size_usd=args.position_size_usd,
+    )
+    state_path = Path(args.state_path)
+    output_path = Path(args.output)
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(
+        json.dumps(result["account"], indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    output_path.write_text(
+        json.dumps(result["report"], indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps(result["report"], indent=2, sort_keys=True, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
