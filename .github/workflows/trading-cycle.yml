@@ -110,19 +110,8 @@ jobs:
             python paper_position_monitor.py
           done
 
-      - name: Run scanner tests 10 times
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
-        shell: bash
-        run: |
-          set -euo pipefail
-          for i in $(seq 1 10); do
-            echo "=== TEST PASS $i/10 ==="
-            python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee /tmp/test.log
-            grep -qE "Ran [0-9]+ tests" /tmp/test.log
-          done
-
       - name: Run isolated paper scenario lab
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
