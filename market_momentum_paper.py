@@ -167,6 +167,7 @@ class JupiterQuoteClient:
         self.limiter = limiter or JupiterRateLimiter(sleep=sleep, clock=clock, min_interval=min_interval)
         self.request_count = 0
         self.success_count = 0
+        self.sol_price_usd: float | None = None
 
     def quote(self, input_mint: str, output_mint: str, amount: int) -> dict[str, Any]:
         amount = int(amount)
@@ -347,6 +348,9 @@ def open_quote_paper_position(
         raise ValueError("invalid_or_duplicate_paper_position")
     if (_number(account.get("cash"), 0.0) or 0.0) < size:
         raise ValueError("insufficient_paper_cash")
+    sol_price = _number(getattr(quote_client, "sol_price_usd", None))
+    if sol_price is None or sol_price <= 0:
+        raise ValueError("sol_usd_price_unavailable")
     entry_quote = quote_client.quote(USDC_MINT, mint, amount)
     entry_impact = _number(entry_quote.get("price_impact_pct"))
     if entry_impact is None or abs(entry_impact) > MAX_ENTRY_PRICE_IMPACT_PCT:
@@ -354,7 +358,7 @@ def open_quote_paper_position(
     preflight_exit_quote = quote_client.quote(
         mint, USDC_MINT, int(entry_quote["min_out_amount"])
     )
-    preflight_pnl = calculate_quote_pnl(entry_quote, preflight_exit_quote)
+    preflight_pnl = calculate_quote_pnl(entry_quote, preflight_exit_quote, sol_price_usd=sol_price)
     if preflight_pnl["minimum_net_pnl_pct"] < -MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT:
         raise ValueError(
             f"round_trip_cost_exceeded:{preflight_pnl['minimum_net_pnl_pct']}"
@@ -437,7 +441,8 @@ def close_quote_paper_position(
     if not position:
         raise ValueError("paper_position_not_found")
     exit_quote = quote_client.quote(mint, USDC_MINT, int(position["token_amount_raw"]))
-    pnl = calculate_quote_pnl(position["entry_quote"], exit_quote)
+    sol_price = _number(getattr(quote_client, "sol_price_usd", None))
+    pnl = calculate_quote_pnl(position["entry_quote"], exit_quote, sol_price_usd=sol_price)
     trade = {
         "mint": mint,
         "symbol": position.get("symbol"),
@@ -449,6 +454,11 @@ def close_quote_paper_position(
         "expected_net_pnl_usd": pnl["expected_net_pnl_usd"],
         "expected_net_pnl_pct": pnl["expected_net_pnl_pct"],
         "minimum_exit_usd": pnl["minimum_exit_usd"],
+        "network_fee_lamports": pnl["network_fee_lamports"],
+        "network_fee_usd": pnl["network_fee_usd"],
+        "rent_reserve_lamports": pnl["rent_reserve_lamports"],
+        "rent_reserve_usd": pnl["rent_reserve_usd"],
+        "sol_price_usd": pnl["sol_price_usd"],
         "expected_exit_usd": pnl["expected_exit_usd"],
         "entry_price_impact_pct": pnl["entry_price_impact_pct"],
         "exit_price_impact_pct": pnl["exit_price_impact_pct"],
@@ -464,7 +474,7 @@ def close_quote_paper_position(
         "fill_model": "Jupiter quoted minimum output thresholds; not an on-chain fill",
     }
     account["cash"] = round(
-        float(account.get("cash", 0.0)) + pnl["minimum_exit_usd"], 8
+        float(account.get("cash", 0.0)) + pnl["minimum_exit_usd"] - pnl["network_fee_usd"], 8
     )
     account.setdefault("closed_trades", []).append(trade)
     del account["positions"][mint]
@@ -517,14 +527,24 @@ def run_quote_aware_probe(
     }
     collection["discovered_mints"] = int(collection.get("discovered_mints", 0)) + len(additional_mints)
     collection["pairs_received"] = int(collection.get("pairs_received", 0)) + len(jupiter_pairs)
+    quote_errors = []
+    try:
+        sol_price_usd = fetch_jupiter_sol_price(session, sleep=sleep, limiter=jupiter_limiter)
+        quote_client.sol_price_usd = sol_price_usd
+        collection["sol_price_usd"] = sol_price_usd
+    except Exception as exc:
+        sol_price_usd = None
+        quote_errors.append({"stage": "sol_price", "error": str(exc)[:180]})
+        collection["sol_price_usd"] = None
     candidate_screen_limit = max(10, int(max_positions) * 4)
     candidates = select_candidates(
         pairs, now_ms=int(started * 1000), max_candidates=candidate_screen_limit, config=cfg
     )
     opened = []
-    quote_errors = []
     candidate_rejections = []
     for candidate in candidates:
+        if sol_price_usd is None:
+            break
         if len(opened) >= max(0, int(max_positions)):
             break
         try:
@@ -585,6 +605,8 @@ def run_quote_aware_probe(
             "max_immediate_round_trip_loss_pct": MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT,
             "net_take_profit_pct": QUOTE_TAKE_PROFIT_PCT,
             "net_stop_loss_pct": QUOTE_STOP_LOSS_PCT,
+            "base_signature_fee_lamports_per_tx": BASE_SIGNATURE_FEE_LAMPORTS,
+            "priority_fee_lamports_per_tx": 0,
         },
         "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
         "generated_at": _utc(),
@@ -592,6 +614,8 @@ def run_quote_aware_probe(
         "data_sources": ["public DexScreener API", "Jupiter Tokens API v2 (keyless trending/organic discovery)", "Jupiter Swap API v2 quote-only /order"],
         "api_key_used": False,
         "api_keyless_quotes_confirmed": quote_client.success_count > 0,
+        "sol_price_usd": sol_price_usd,
+        "network_fee_model": "5000 lamports per signature per transaction; Jupiter priorityFeeLamports explicitly set to zero; refundable rent reserve reported separately",
         "quote_requests": quote_client.request_count,
         "successful_quotes": quote_client.success_count,
         "wallet_or_transaction_used": False,
@@ -620,6 +644,8 @@ def run_quote_aware_probe(
             "Minimum output thresholds are used for conservative paper PnL; actual fills can differ.",
             "Network, account, token restrictions, and quote availability can prevent entry or exit.",
             "No fixed slippage or fee percentage is invented; returned route fees and price impact are recorded.",
+            "Network PnL subtracts the Solana base signature fee for entry and exit, priced with current Jupiter SOL/USD; priority fee is explicitly set to zero.",
+            "Rent reserve is reported separately and excluded from PnL because it is refundable capital, not a permanent fee.",
             "No entry is forced and positions without a fresh exit quote remain open and are not marked closed.",
         ],
     }
