@@ -181,5 +181,84 @@ class MarketMomentumPaperTests(unittest.TestCase):
         self.assertEqual(account["closed_trades"], [])
 
 
+class JupiterQuotePaperTests(unittest.TestCase):
+
+    def test_parse_quote_requires_exact_mints_amounts_and_quote_only_response(self):
+        from market_momentum_paper import parse_jupiter_quote
+        payload = {
+            "inputMint": "USDC",
+            "outputMint": "TOKEN",
+            "inAmount": "2000000",
+            "outAmount": "500000",
+            "otherAmountThreshold": "490000",
+            "priceImpact": -0.7,
+            "feeBps": 8,
+            "transaction": None,
+        }
+        parsed = parse_jupiter_quote(payload, "USDC", "TOKEN", 2000000)
+        self.assertEqual(parsed["out_amount"], 500000)
+        self.assertEqual(parsed["min_out_amount"], 490000)
+        self.assertEqual(parsed["price_impact_pct"], -0.7)
+        with self.assertRaises(ValueError):
+            parse_jupiter_quote({**payload, "transaction": "base64-tx"}, "USDC", "TOKEN", 2000000)
+        with self.assertRaises(ValueError):
+            parse_jupiter_quote({**payload, "inAmount": "1999999"}, "USDC", "TOKEN", 2000000)
+
+    def test_quote_pnl_uses_minimum_entry_output_and_exit_threshold_not_fixed_slippage(self):
+        from market_momentum_paper import calculate_quote_pnl
+        entry = {
+            "input_mint": "USDC", "output_mint": "TOKEN",
+            "in_amount": 2_000_000, "out_amount": 500_000,
+            "min_out_amount": 490_000, "price_impact_pct": -0.2,
+            "fee_bps": 8,
+        }
+        exit_quote = {
+            "input_mint": "TOKEN", "output_mint": "USDC",
+            "in_amount": 490_000, "out_amount": 2_100_000,
+            "min_out_amount": 2_079_000, "price_impact_pct": -0.3,
+            "fee_bps": 8,
+        }
+        result = calculate_quote_pnl(entry, exit_quote, stable_decimals=6)
+        self.assertEqual(result["token_amount_raw"], 490_000)
+        self.assertAlmostEqual(result["expected_exit_usd"], 2.1)
+        self.assertAlmostEqual(result["minimum_exit_usd"], 2.079)
+        self.assertAlmostEqual(result["minimum_net_pnl_usd"], 0.079)
+        with self.assertRaises(ValueError):
+            calculate_quote_pnl(entry, {**exit_quote, "in_amount": 500_000})
+
+    def test_jupiter_client_uses_keyless_quote_only_order_and_rate_limit(self):
+        from market_momentum_paper import JupiterQuoteClient
+        class Response:
+            status_code = 200
+            def raise_for_status(self):
+                return None
+            def json(self):
+                return {
+                    "inputMint": "USDC", "outputMint": "TOKEN",
+                    "inAmount": "2000000", "outAmount": "500000",
+                    "otherAmountThreshold": "490000", "priceImpact": -0.1,
+                    "feeBps": 5, "transaction": None,
+                }
+        class Session:
+            def __init__(self): self.calls = []
+            def get(self, url, **kwargs):
+                self.calls.append((url, kwargs))
+                return Response()
+        clock = [0.0]
+        sleeps = []
+        def sleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds
+        session = Session()
+        client = JupiterQuoteClient(session, sleep=sleep, clock=lambda: clock[0], min_interval=2.0)
+        client.quote("USDC", "TOKEN", 2_000_000)
+        client.quote("USDC", "TOKEN", 2_000_000)
+        self.assertEqual(len(session.calls), 2)
+        self.assertEqual(session.calls[0][1]["params"]["amount"], 2_000_000)
+        self.assertNotIn("taker", session.calls[0][1]["params"])
+        self.assertNotIn("x-api-key", session.calls[0][1]["headers"])
+        self.assertGreaterEqual(sum(sleeps), 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()
