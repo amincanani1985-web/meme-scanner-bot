@@ -660,7 +660,7 @@ jobs:
         run: |
           set -euo pipefail
           python market_momentum_paper.py \
-            --duration-seconds 90 \
+            --duration-seconds 180 \
             --poll-seconds 20 \
             --max-positions 3 \
             --profile exploratory \
@@ -681,7 +681,7 @@ jobs:
           print(f"- Opened / closed / still open: {len(report.get('opened_positions', []))} / {report.get('closed_trade_count', 0)} / {len(report.get('open_positions', []))}")
           print(f"- Wins / losses: {report.get('win_count', 0)} / {report.get('loss_count', 0)}")
           print(f"- Conservative net paper PnL (Jupiter minimum-output thresholds): ${report.get('net_pnl_usd', 0):+.6f}")
-          print(f"- Quote failures: {len(report.get('quote_errors', []))}")
+          print(f"- Quote failures / candidate rejections: {len(report.get('quote_errors', []))} / {len(report.get('candidate_rejections', []))}")
           print("- This is a short exploratory sample, not a validated strategy or a live trade.")
           PY
 
