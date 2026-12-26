@@ -58,7 +58,7 @@ class MarketMomentumPaperTests(unittest.TestCase):
         with patch("market_momentum_paper._request_json", side_effect=feeds + searches) as request:
             mints, diagnostics = discover_mints(object(), limit=90)
         self.assertTrue(all(f"search-{i}" in mints for i in range(len(SEARCH_TERMS))))
-        self.assertEqual(len(mints), 70)
+        self.assertEqual(len(mints), 60 + len(SEARCH_TERMS))
         self.assertEqual(len(diagnostics["feeds"]), 4)
         self.assertEqual(len(diagnostics["search"]), len(SEARCH_TERMS))
         self.assertEqual(request.call_count, 4 + len(SEARCH_TERMS))
