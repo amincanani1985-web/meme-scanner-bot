@@ -19,7 +19,6 @@ on:
       - "whale_behavior_lab.py"
       - "market_data_connectors.py"
       - "market_momentum_paper.py"
-      - "market_momentum_paper.py"
       - "whale_follow_backtest.py"
       - "whale_shadow_capture.py"
       - "dashboard/index.html"
@@ -666,6 +665,7 @@ jobs:
             --max-positions 3 \
             --profile exploratory \
             --position-size-usd 2 \
+            --quote-aware \
             --state-path /tmp/market-momentum-paper-state.json \
             --output /tmp/market-momentum-paper-report.json
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
@@ -675,11 +675,13 @@ jobs:
           print("## Independent market-momentum paper probe")
           print(f"- Profile: {report.get('profile', 'strict')}")
           print(f"- Status: {report.get('status')}")
-          print(f"- Data: {report.get('data_source')} (no API key)")
+          print(f"- Data: {report.get('data_sources', report.get('data_source'))}")
+          print(f"- Wallet or transaction used: {report.get('wallet_or_transaction_used', False)}")
           print(f"- Discovered mints / pairs / qualified candidates: {report.get('collection', {}).get('discovered_mints', 0)} / {report.get('collection', {}).get('pairs_received', 0)} / {len(report.get('qualified_candidates', []))}")
           print(f"- Opened / closed / still open: {len(report.get('opened_positions', []))} / {report.get('closed_trade_count', 0)} / {len(report.get('open_positions', []))}")
           print(f"- Wins / losses: {report.get('win_count', 0)} / {report.get('loss_count', 0)}")
-          print(f"- Net paper PnL after estimated slippage and fee reserve: ${report.get('net_pnl_usd', 0):+.6f}")
+          print(f"- Conservative net paper PnL (Jupiter minimum-output thresholds): ${report.get('net_pnl_usd', 0):+.6f}")
+          print(f"- Quote failures: {len(report.get('quote_errors', []))}")
           print("- This is a short exploratory sample, not a validated strategy or a live trade.")
           PY
 
