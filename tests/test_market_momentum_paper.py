@@ -563,5 +563,14 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertAlmostEqual(result["network_fee_usd"], 0.001)
 
 
+    def test_candidate_rejects_stablecoins_from_meme_scanner(self):
+        now_ms = 1_800_000_000_000
+        candidate = pair()
+        candidate["jupiterToken"] = {"organicScore": 99, "tags": ["stable", "verified"], "audit": {}}
+        result = evaluate_candidate(candidate, now_ms=now_ms)
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["reason"], "jupiter_non_meme_category")
+
+
 if __name__ == "__main__":
     unittest.main()
