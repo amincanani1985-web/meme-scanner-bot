@@ -656,7 +656,7 @@ jobs:
       - name: Verify isolated paper engine
         run: python -m unittest discover -s tests -p 'test_market_momentum_paper.py' -v
 
-      - name: Run expanded quote-aware paper batch (preflight screened; no signing)
+      - name: Run Jupiter organic-discovery quote-aware paper batch
         run: |
           set -euo pipefail
           python market_momentum_paper.py \
