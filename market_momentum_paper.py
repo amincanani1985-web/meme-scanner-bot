@@ -28,7 +28,7 @@ SEARCH_TERMS = (
 )
 DEFAULT_CONFIG = {
     "min_liquidity_usd": 15000.0,
-    "min_volume_h1_usd": 5000.0,
+    "min_volume_h1_usd": 2500.0,
     "min_pair_age_seconds": 900.0,
     "min_liquidity_mcap_ratio": 0.05,
     "min_m5_buys": 3,
