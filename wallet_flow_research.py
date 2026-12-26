@@ -190,7 +190,7 @@ def main():
         state, window_seconds=args.window_seconds,
         min_buyers=args.min_buyers, min_quote_volume=args.min_quote_volume,
     )
-    rendered = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\\n"
+    rendered = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.output == "-":
         print(rendered, end="")
     else:
