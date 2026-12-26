@@ -234,6 +234,7 @@ async function loadPaperAccount(){
   const profile=s.strategy||{}, freshness=s.data_freshness||{};
   const lastTradeAt=freshness.last_paper_trade_at||(allPaperTrades.length?allPaperTrades[allPaperTrades.length-1].timestamp:'');
   const lastShadowAt=freshness.last_shadow_observation_at||'';
+  const lastMonitorAt=freshness.last_position_monitor_at||s.last_position_monitor||'';
   const lastScanAt=freshness.last_paper_scan_at||(s.paper_scan_diagnostics||{}).timestamp||'';
   const lockReason=freshness.entry_lock_reason||(risk.status==='halted'?'risk_halted':profile.validation_status&&profile.validation_status!=='validated'?'strategy_not_validated:'+profile.validation_status:'');
   const entryLocked=Boolean(lockReason);
@@ -241,7 +242,7 @@ async function loadPaperAccount(){
   const formatStamp=value=>value?new Date(value).toLocaleString('fa-IR',{timeZone:'UTC',dateStyle:'short',timeStyle:'short'})+' UTC':'ثبت نشده';
   $('paperOverviewStatus').textContent=overviewStale?'چرخهٔ پیپر قدیمی است':risk.status==='halted'?'قفل ریسک پیپر فعال است':entryLocked?'ورود پیپر قفل است؛ گردآوری Shadow ادامه دارد':'حساب پیپر فعال است';
   $('paperOverviewStatus').style.color=overviewStale||risk.status==='halted'?'var(--red)':entryLocked?'var(--yellow)':'var(--green)';
-  $('paperOverviewNote').textContent='آخرین چرخه: '+(overviewLast?overviewLast.toISOString():'ثبت نشده')+' · آخرین معامله: '+formatStamp(lastTradeAt)+' · آخرین دادهٔ Shadow: '+formatStamp(lastShadowAt)+' · آخرین اسکن پیپر: '+formatStamp(lastScanAt)+' · '+lockLabel+' · راهبرد: '+(profile.status||'baseline')+'، آستانه '+Number(profile.active_threshold||60).toLocaleString('fa-IR')+' · معاملات واقعی غیرفعال‌اند.';
+  $('paperOverviewNote').textContent='آخرین چرخه: '+(overviewLast?overviewLast.toISOString():'ثبت نشده')+' · آخرین معامله: '+formatStamp(lastTradeAt)+' · آخرین پایش قیمت: '+formatStamp(lastMonitorAt)+' · آخرین دادهٔ Shadow: '+formatStamp(lastShadowAt)+' · آخرین اسکن پیپر: '+formatStamp(lastScanAt)+' · '+lockLabel+' · راهبرد: '+(profile.status||'baseline')+'، آستانه '+Number(profile.active_threshold||60).toLocaleString('fa-IR')+' · معاملات واقعی غیرفعال‌اند.';
   const progressPct=Math.min(100,paperTradeCount/200*100);
   $('pct').textContent=progressPct.toFixed(1)+'% · '+paperTradeCount+'/200';
   $('fill').style.width=progressPct+'%';
@@ -264,7 +265,7 @@ async function loadPaperAccount(){
   $('paperClosedTrades').innerHTML=trades.map(t=>'<tr><td>'+esc(t.timestamp||'—')+'</td><td>'+esc(t.symbol||'—')+'</td><td class="'+(Number(t.pnl_usd)>0?'green':Number(t.pnl_usd)<0?'red':'')+'">'+esc(Number(t.pnl_pct||0).toFixed(2))+'٪</td><td>'+money(t.pnl_usd)+'</td><td>'+esc(t.reason||'—')+'</td></tr>').join('')||'<tr><td colspan="5" class="live-empty">هنوز معاملهٔ پیپر بسته‌شده‌ای ثبت نشده است.</td></tr>';
   status.textContent=risk.status==='halted'?'قفل ریسک حساب پیپر فعال است':'حساب پیپر فعال است';
   status.style.color=risk.status==='halted'?'var(--red)':'var(--green)';
-  $('paperNote').textContent='آخرین چرخه: '+(last?last.toISOString():'نامشخص')+' · آخرین معامله: '+formatStamp(lastTradeAt)+' · آخرین دادهٔ Shadow: '+formatStamp(lastShadowAt)+' · آخرین اسکن: '+formatStamp(lastScanAt)+' · '+lockLabel+' · موجودی مجازی '+money(s.equity)+'. زمان چرخه، معامله و دادهٔ پژوهشی جداگانه نمایش داده می‌شوند تا گزارش قدیمی تازه جلوه نکند.';
+  $('paperNote').textContent='آخرین چرخه: '+(last?last.toISOString():'نامشخص')+' · آخرین معامله: '+formatStamp(lastTradeAt)+' · آخرین پایش قیمت: '+formatStamp(lastMonitorAt)+' · آخرین دادهٔ Shadow: '+formatStamp(lastShadowAt)+' · آخرین اسکن: '+formatStamp(lastScanAt)+' · '+lockLabel+' · موجودی مجازی '+money(s.equity)+'. زمان چرخه، معامله و دادهٔ پژوهشی جداگانه نمایش داده می‌شوند تا گزارش قدیمی تازه جلوه نکند.';
  }catch(e){
   status.textContent='حساب پیپر در دسترس نیست';status.style.color='var(--red)';
   $('paperNote').textContent='حساب پیپر هنوز فایل وضعیت منتشرشده ندارد یا دریافت آن ناموفق بود: '+String(e.message||e);
