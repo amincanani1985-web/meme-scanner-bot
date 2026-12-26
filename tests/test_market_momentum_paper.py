@@ -393,5 +393,26 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertEqual(high["organic_score"], 100)
 
 
+    def test_candidate_rejects_tokenized_stocks_and_liquid_staking_tokens(self):
+        now_ms = 1_800_000_000_000
+        for tag in ("stocks", "lst"):
+            with self.subTest(tag=tag):
+                candidate = pair()
+                candidate["jupiterToken"] = {"organicScore": 99, "tags": [tag], "audit": {}}
+                result = evaluate_candidate(candidate, now_ms=now_ms)
+                self.assertFalse(result["eligible"])
+                self.assertEqual(result["reason"], "jupiter_non_meme_category")
+
+    def test_quote_observation_history_is_preserved_for_exit_analysis(self):
+        from market_momentum_paper import record_quote_observation
+        position = {"entry_time": 1_800_000_000.0}
+        quote = {"quoted_at": "2026-12-26T18:00:00+00:00", "price_impact_pct": -0.2}
+        pnl = {"minimum_net_pnl_pct": 1.25, "expected_net_pnl_pct": 1.4}
+        record = record_quote_observation(position, quote, pnl, observed_at=1_800_000_030.0)
+        self.assertEqual(len(position["quote_observations"]), 1)
+        self.assertEqual(record["minimum_net_pnl_pct"], 1.25)
+        self.assertEqual(record["hold_seconds"], 30.0)
+
+
 if __name__ == "__main__":
     unittest.main()
