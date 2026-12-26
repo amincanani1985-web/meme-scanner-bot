@@ -1520,7 +1520,9 @@ class ScannerLogicTests(unittest.TestCase):
             "volume": {"h1": 5000},
             "marketCap": 100000,
             "txns": {"m5": {"buys": 30, "sells": 10}},
-            "pairCreatedAt": 1760000000000,
+            # Keep the fixture safely older than the five-minute research floor
+            # regardless of when GitHub Actions executes the test.
+            "pairCreatedAt": int((time.time() - 3600) * 1000),
         }
         search_result.json.return_value = {"pairs": [shadow_only_pair]}
         empty_searches = []
