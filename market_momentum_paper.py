@@ -85,6 +85,8 @@ def _utc(ts: float | None = None) -> str:
 
 JUPITER_ORDER_API = "https://api.jup.ag/swap/v2/order"
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+SOL_MINT = "So11111111111111111111111111111111111111112"
+BASE_SIGNATURE_FEE_LAMPORTS = 5000
 USDC_DECIMALS = 6
 MAX_ENTRY_PRICE_IMPACT_PCT = 1.5
 MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 0.5
@@ -121,6 +123,10 @@ def parse_jupiter_quote(
         "min_out_amount": int(min_out),
         "price_impact_pct": _number(payload.get("priceImpact")),
         "fee_bps": _number(payload.get("feeBps")),
+        "signature_fee_lamports": int(_number(payload.get("signatureFeeLamports"), BASE_SIGNATURE_FEE_LAMPORTS) or BASE_SIGNATURE_FEE_LAMPORTS),
+        "prioritization_fee_lamports": int(_number(payload.get("prioritizationFeeLamports"), 0) or 0),
+        "rent_fee_lamports": int(_number(payload.get("rentFeeLamports"), 0) or 0),
+        "gasless": bool(payload.get("gasless", False)),
         "router": payload.get("router"),
         "route_plan": payload.get("routePlan") or [],
         "quoted_at": _utc(),
@@ -174,6 +180,7 @@ class JupiterQuoteClient:
                 "outputMint": output_mint,
                 "amount": amount,
                 "swapMode": "ExactIn",
+                "priorityFeeLamports": 0,
             },
             timeout=15,
             headers={"User-Agent": "market-momentum-paper-pilot/2.0"},
@@ -246,18 +253,40 @@ def discover_jupiter_token_mints(
     return mints[:max(0, int(limit))], metadata, diagnostics
 
 
+def fetch_jupiter_sol_price(
+    session: Any,
+    sleep=time.sleep,
+    clock=time.monotonic,
+    limiter: JupiterRateLimiter | None = None,
+) -> float:
+    """Fetch a current SOL/USD reference from Jupiter's keyless token search."""
+    shared_limiter = limiter or JupiterRateLimiter(sleep=sleep, clock=clock)
+    client = JupiterTokenDiscoveryClient(session, limiter=shared_limiter)
+    payload = client.get(f"/search?query={SOL_MINT}")
+    if isinstance(payload, list):
+        for token in payload:
+            if isinstance(token, dict) and token.get("id") == SOL_MINT:
+                price = _number(token.get("usdPrice"))
+                if price is not None and price > 0:
+                    return float(price)
+    raise ValueError("jupiter_sol_usd_price_unavailable")
+
+
 def calculate_quote_pnl(
     entry_quote: dict[str, Any],
     exit_quote: dict[str, Any],
     stable_decimals: int = USDC_DECIMALS,
+    sol_price_usd: float | None = None,
 ) -> dict[str, Any]:
-    """Calculate paper PnL using Jupiter's minimum output thresholds, not guessed bps."""
+    """Calculate quote PnL after protocol base fees and the explicitly zero priority fee."""
     if entry_quote.get("input_mint") != USDC_MINT:
         raise ValueError("entry_quote_must_spend_usdc")
     if exit_quote.get("output_mint") != USDC_MINT:
         raise ValueError("exit_quote_must_return_usdc")
     if exit_quote.get("input_mint") != entry_quote.get("output_mint"):
         raise ValueError("round_trip_mint_mismatch")
+    if sol_price_usd is None or float(sol_price_usd) <= 0:
+        raise ValueError("sol_usd_price_required_for_net_pnl")
     token_amount = int(entry_quote.get("min_out_amount") or 0)
     if token_amount <= 0 or int(exit_quote.get("in_amount") or 0) != token_amount:
         raise ValueError("exit_quote_amount_mismatch")
@@ -265,19 +294,40 @@ def calculate_quote_pnl(
     cost_usd = int(entry_quote["in_amount"]) / scale
     expected_exit_usd = int(exit_quote["out_amount"]) / scale
     minimum_exit_usd = int(exit_quote["min_out_amount"]) / scale
+    entry_signature_fee = max(BASE_SIGNATURE_FEE_LAMPORTS, int(entry_quote.get("signature_fee_lamports") or 0))
+    exit_signature_fee = max(BASE_SIGNATURE_FEE_LAMPORTS, int(exit_quote.get("signature_fee_lamports") or 0))
+    entry_priority_fee = int(entry_quote.get("prioritization_fee_lamports") or 0)
+    exit_priority_fee = int(exit_quote.get("prioritization_fee_lamports") or 0)
+    network_fee_lamports = entry_signature_fee + exit_signature_fee + entry_priority_fee + exit_priority_fee
+    network_fee_usd = network_fee_lamports / 1_000_000_000 * float(sol_price_usd)
+    rent_reserve_lamports = int(entry_quote.get("rent_fee_lamports") or 0) + int(exit_quote.get("rent_fee_lamports") or 0)
+    rent_reserve_usd = rent_reserve_lamports / 1_000_000_000 * float(sol_price_usd)
+    expected_net = expected_exit_usd - cost_usd - network_fee_usd
+    minimum_net = minimum_exit_usd - cost_usd - network_fee_usd
     return {
         "token_amount_raw": token_amount,
         "cost_basis_usd": round(cost_usd, 8),
         "expected_exit_usd": round(expected_exit_usd, 8),
         "minimum_exit_usd": round(minimum_exit_usd, 8),
-        "expected_net_pnl_usd": round(expected_exit_usd - cost_usd, 8),
-        "minimum_net_pnl_usd": round(minimum_exit_usd - cost_usd, 8),
-        "expected_net_pnl_pct": round((expected_exit_usd / cost_usd - 1) * 100, 5),
-        "minimum_net_pnl_pct": round((minimum_exit_usd / cost_usd - 1) * 100, 5),
+        "network_fee_lamports": network_fee_lamports,
+        "network_fee_usd": round(network_fee_usd, 8),
+        "rent_reserve_lamports": rent_reserve_lamports,
+        "rent_reserve_usd": round(rent_reserve_usd, 8),
+        "sol_price_usd": round(float(sol_price_usd), 8),
+        "expected_net_pnl_usd": round(expected_net, 8),
+        "minimum_net_pnl_usd": round(minimum_net, 8),
+        "expected_net_pnl_pct": round(expected_net / cost_usd * 100, 5),
+        "minimum_net_pnl_pct": round(minimum_net / cost_usd * 100, 5),
         "entry_price_impact_pct": entry_quote.get("price_impact_pct"),
         "exit_price_impact_pct": exit_quote.get("price_impact_pct"),
         "entry_fee_bps": entry_quote.get("fee_bps"),
         "exit_fee_bps": exit_quote.get("fee_bps"),
+        "entry_signature_fee_lamports": entry_signature_fee,
+        "exit_signature_fee_lamports": exit_signature_fee,
+        "entry_priority_fee_lamports": entry_priority_fee,
+        "exit_priority_fee_lamports": exit_priority_fee,
+        "priority_fee_policy": "explicitly_zero_requested",
+        "rent_reserve_excluded_from_pnl": True,
     }
 
 
