@@ -29,6 +29,7 @@ SEARCH_TERMS = (
 DEFAULT_CONFIG = {
     "min_liquidity_usd": 15000.0,
     "min_volume_h1_usd": 2500.0,
+    "min_entry_score": 45.0,
     "min_pair_age_seconds": 900.0,
     "min_liquidity_mcap_ratio": 0.05,
     "min_m5_buys": 3,
@@ -45,6 +46,21 @@ DEFAULT_CONFIG = {
     "take_profit_arm_pct": 8.0,
     "trailing_stop_pct": 4.0,
     "max_hold_seconds": 180.0,
+}
+EXPLORATORY_CONFIG = {
+    **DEFAULT_CONFIG,
+    "min_liquidity_usd": 10000.0,
+    "min_volume_h1_usd": 1000.0,
+    "min_pair_age_seconds": 600.0,
+    "min_liquidity_mcap_ratio": 0.03,
+    "min_m5_buys": 2,
+    "min_m5_sells": 1,
+    "min_buy_sell_ratio": 1.0,
+    "min_m5_change_pct": -5.0,
+    "max_m5_change_pct": 8.0,
+    "min_h1_change_pct": 0.0,
+    "max_h1_change_pct": 40.0,
+    "min_entry_score": 30.0,
 }
 
 
@@ -173,8 +189,8 @@ def select_candidates(
 
     qualified = []
     for pair in best_by_mint.values():
-        result = evaluate_candidate(pair, now_ms=now_ms, config=config)
-        if result.get("eligible"):
+        result = evaluate_candidate(pair, now_ms=now_ms, config=cfg)
+        if result.get("eligible") and result.get("score", 0.0) >= cfg["min_entry_score"]:
             qualified.append(result)
     qualified.sort(key=lambda item: (item["score"], item["liquidity_usd"]), reverse=True)
     return qualified[:max(0, int(max_candidates))]
@@ -475,10 +491,13 @@ def run_live_probe(
     position_size_usd: float = 5.0,
     session: Any = None,
     sleep=time.sleep,
+    config: dict[str, float] | None = None,
+    profile: str = "strict",
 ) -> dict[str, Any]:
     """Run a bounded live-data paper batch; close at the end of the observation window."""
     import requests
 
+    cfg = {**DEFAULT_CONFIG, **(config or {})}
     session = session or requests.Session()
     duration = max(0.0, float(duration_seconds))
     poll = max(1.0, float(poll_seconds))
@@ -486,10 +505,12 @@ def run_live_probe(
     deadline = started + duration
     account = new_account()
     pairs, collection = collect_market_pairs(session)
-    candidates = select_candidates(pairs, now_ms=int(started * 1000), max_candidates=max_positions)
+    candidates = select_candidates(
+        pairs, now_ms=int(started * 1000), max_candidates=max_positions, config=cfg
+    )
     opened = open_paper_positions(
         account, candidates, now=started,
-        position_size_usd=position_size_usd, max_positions=max_positions,
+        position_size_usd=position_size_usd, max_positions=max_positions, config=cfg,
     )
     observations = 0
     latest_errors = []
@@ -502,7 +523,7 @@ def run_live_probe(
             (pair.get("baseToken") or {}).get("address"): pair
             for pair in fresh_pairs if isinstance(pair, dict)
         }
-        update_positions(account, pairs_by_mint, now=time.time())
+        update_positions(account, pairs_by_mint, now=time.time(), config=cfg)
         observations += 1
 
     # End-of-window closes are only recorded when a fresh exit quote exists.
@@ -515,14 +536,16 @@ def run_live_probe(
             for pair in fresh_pairs if isinstance(pair, dict)
         }
         update_positions(
-            account, pairs_by_mint, now=time.time(), force_close=True
+            account, pairs_by_mint, now=time.time(), force_close=True, config=cfg
         )
         observations += 1
 
     account["last_updated_at"] = _utc()
-    _refresh_equity(account, DEFAULT_CONFIG)
+    _refresh_equity(account, cfg)
     closed = account["closed_trades"]
     report = {
+        "profile": profile,
+        "entry_config": cfg,
         "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
         "generated_at": _utc(),
         "duration_seconds": round(time.time() - started, 2),
@@ -558,15 +581,22 @@ def main() -> None:
     parser.add_argument("--duration-seconds", type=float, default=120.0)
     parser.add_argument("--poll-seconds", type=float, default=30.0)
     parser.add_argument("--max-positions", type=int, default=3)
-    parser.add_argument("--position-size-usd", type=float, default=5.0)
+    parser.add_argument("--position-size-usd", type=float, default=None)
+    parser.add_argument("--profile", choices=("strict", "exploratory"), default="strict")
     parser.add_argument("--state-path", default="paper_account/market_momentum_paper_state.json")
     parser.add_argument("--output", default="paper_account/market_momentum_paper_report.json")
     args = parser.parse_args()
+    config = EXPLORATORY_CONFIG if args.profile == "exploratory" else DEFAULT_CONFIG
+    position_size = args.position_size_usd
+    if position_size is None:
+        position_size = 2.0 if args.profile == "exploratory" else 5.0
     result = run_live_probe(
         duration_seconds=args.duration_seconds,
         poll_seconds=args.poll_seconds,
         max_positions=args.max_positions,
-        position_size_usd=args.position_size_usd,
+        position_size_usd=position_size,
+        config=config,
+        profile=args.profile,
     )
     state_path = Path(args.state_path)
     output_path = Path(args.output)
