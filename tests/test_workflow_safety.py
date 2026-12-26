@@ -198,10 +198,12 @@ class WorkflowSafetyTests(unittest.TestCase):
     def test_scheduled_cycles_skip_duplicate_ci_and_scenario_work(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         tests = workflow.split("- name: Run scanner tests 10 times", 1)[1].split("\n      - name:", 1)[0]
-        scenario = workflow.split("- name: Run isolated paper scenario lab", 1)[1].split("\\n      - name:", 1)[0]
+        scenario = workflow.split("- name: Run isolated paper scenario lab", 1)[1].split("\n      - name:", 1)[0]
         expected = "if: github.event_name == 'pull_request' || github.event_name == 'push'"
         self.assertIn(expected, tests)
         self.assertIn(expected, scenario)
+        pre_monitor = workflow.split("- name: Monitor existing paper positions with 30-second gaps", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("for check in 1; do", pre_monitor)
 
     def test_cycle_summary_reports_the_isolated_paper_account(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
