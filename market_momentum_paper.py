@@ -384,11 +384,36 @@ def run_quote_aware_probe(
 
     cfg = {**DEFAULT_CONFIG, **(config or {})}
     session = session or requests.Session()
-    quote_client = JupiterQuoteClient(session, sleep=sleep)
+    jupiter_limiter = JupiterRateLimiter(sleep=sleep)
+    quote_client = JupiterQuoteClient(session, limiter=jupiter_limiter)
     started = time.time()
     deadline = started + max(0.0, float(duration_seconds))
     account = new_account()
     pairs, collection = collect_market_pairs(session, limit=150)
+    jupiter_mints, jupiter_metadata, jupiter_feeds = discover_jupiter_token_mints(
+        session, limit=100, sleep=sleep, limiter=jupiter_limiter
+    )
+    existing_mints = {
+        (pair.get("baseToken") or {}).get("address")
+        for pair in pairs if isinstance(pair, dict)
+    }
+    additional_mints = [mint for mint in jupiter_mints if mint not in existing_mints]
+    jupiter_pairs, jupiter_pair_errors = fetch_pairs(session, additional_mints)
+    pairs.extend(jupiter_pairs)
+    for market_pair in pairs:
+        mint = (market_pair.get("baseToken") or {}).get("address")
+        if mint in jupiter_metadata:
+            market_pair["jupiterToken"] = jupiter_metadata[mint]
+    collection["jupiter_token_discovery"] = {
+        "feeds": jupiter_feeds,
+        "unique_mints": len(jupiter_mints),
+        "additional_mints_fetched": len(additional_mints),
+        "additional_pairs_received": len(jupiter_pairs),
+        "pair_fetch_errors": jupiter_pair_errors,
+        "metadata_attached": sum(1 for p in pairs if (p.get("baseToken") or {}).get("address") in jupiter_metadata),
+    }
+    collection["discovered_mints"] = int(collection.get("discovered_mints", 0)) + len(additional_mints)
+    collection["pairs_received"] = int(collection.get("pairs_received", 0)) + len(jupiter_pairs)
     candidate_screen_limit = max(10, int(max_positions) * 4)
     candidates = select_candidates(
         pairs, now_ms=int(started * 1000), max_candidates=candidate_screen_limit, config=cfg
@@ -468,7 +493,7 @@ def run_quote_aware_probe(
         "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
         "generated_at": _utc(),
         "duration_seconds": round(time.time() - started, 2),
-        "data_sources": ["public DexScreener API", "Jupiter Swap API v2 quote-only /order"],
+        "data_sources": ["public DexScreener API", "Jupiter Tokens API v2 (keyless trending/organic discovery)", "Jupiter Swap API v2 quote-only /order"],
         "api_key_used": False,
         "api_keyless_quotes_confirmed": quote_client.success_count > 0,
         "quote_requests": quote_client.request_count,
@@ -526,6 +551,11 @@ def evaluate_candidate(
     if market_cap is None or market_cap <= 0 or created_ms is None or created_ms <= 0:
         return {"eligible": False, "reason": "missing_market_cap_or_pair_age"}
 
+    jupiter_token = pair.get("jupiterToken") or {}
+    jupiter_audit = jupiter_token.get("audit") if isinstance(jupiter_token, dict) else {}
+    if isinstance(jupiter_audit, dict) and jupiter_audit.get("isSus") is True:
+        return {"eligible": False, "reason": "jupiter_flagged_suspicious", "mint": mint}
+
     now_ms = int(time.time() * 1000) if now_ms is None else int(now_ms)
     age_seconds = max(0.0, (now_ms - int(created_ms)) / 1000.0)
     if age_seconds < cfg["min_pair_age_seconds"]:
@@ -566,10 +596,12 @@ def evaluate_candidate(
     momentum = max(0.0, 1.0 - abs(m5 - 1.5) / 9.0)
     trend = min(1.0, max(0.0, h1 / 20.0))
     depth = min(1.0, liquidity / 100000.0)
-    score = round(100.0 * (
+    base_score = 100.0 * (
         0.20 * breadth + 0.25 * pressure + 0.20 * momentum
         + 0.20 * trend + 0.15 * depth
-    ), 3)
+    )
+    organic_score = _number(jupiter_token.get("organicScore")) if isinstance(jupiter_token, dict) else None
+    score = round(0.80 * base_score + 0.20 * organic_score, 3) if organic_score is not None else round(base_score, 3)
     return {
         "eligible": True,
         "reason": "qualified",
@@ -588,6 +620,9 @@ def evaluate_candidate(
         "m5_sells": sells,
         "buy_sell_ratio": round(ratio, 4),
         "score": score,
+        "organic_score": organic_score,
+        "jupiter_verified": jupiter_token.get("isVerified") if isinstance(jupiter_token, dict) else None,
+        "jupiter_top_holders_pct": _number(jupiter_audit.get("topHoldersPercentage")) if isinstance(jupiter_audit, dict) else None,
         "pair_address": pair.get("pairAddress"),
         "observed_at": _utc(now_ms / 1000.0),
     }
