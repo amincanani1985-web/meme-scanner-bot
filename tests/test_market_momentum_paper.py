@@ -327,8 +327,8 @@ class JupiterQuotePaperTests(unittest.TestCase):
                     }
                 return {
                     "input_mint": "TOKEN", "output_mint": USDC_MINT,
-                    "in_amount": 490_000, "out_amount": 1_980_000,
-                    "min_out_amount": 1_980_000, "price_impact_pct": -0.6,
+                    "in_amount": 490_000, "out_amount": 1_995_000,
+                    "min_out_amount": 1_995_000, "price_impact_pct": -0.6,
                     "fee_bps": 10,
                 }
         account = new_account()
@@ -339,7 +339,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
         )
         self.assertEqual(client.calls, 2)
         self.assertEqual(position["token_amount_raw"], 490_000)
-        self.assertAlmostEqual(position["preflight_round_trip"]["minimum_net_pnl_pct"], -1.0)
+        self.assertAlmostEqual(position["preflight_round_trip"]["minimum_net_pnl_pct"], -0.25)
         self.assertEqual(account["cash"], 998.0)
         self.assertIn("TOKEN", account["positions"])
 
