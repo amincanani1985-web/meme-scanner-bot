@@ -88,6 +88,7 @@ USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 USDC_DECIMALS = 6
 MAX_ENTRY_PRICE_IMPACT_PCT = 1.5
 MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 2.5
+JUPITER_DISALLOWED_TAGS = {"stocks", "lst"}
 
 
 def parse_jupiter_quote(
@@ -324,6 +325,29 @@ def open_quote_paper_position(
     return dict(position)
 
 
+def record_quote_observation(
+    position: dict[str, Any],
+    quote: dict[str, Any],
+    pnl: dict[str, Any],
+    observed_at: float | None = None,
+) -> dict[str, Any]:
+    """Retain every reverse-quote mark so exits can be optimized from evidence."""
+    observed_at = time.time() if observed_at is None else float(observed_at)
+    record = {
+        "observed_at": _utc(observed_at),
+        "quote_at": quote.get("quoted_at"),
+        "hold_seconds": round(max(0.0, observed_at - float(position.get("entry_time", observed_at))), 2),
+        "minimum_net_pnl_pct": pnl.get("minimum_net_pnl_pct"),
+        "expected_net_pnl_pct": pnl.get("expected_net_pnl_pct"),
+        "exit_price_impact_pct": quote.get("price_impact_pct"),
+        "exit_fee_bps": quote.get("fee_bps"),
+        "quoted_out_amount": quote.get("out_amount"),
+        "minimum_out_amount": quote.get("min_out_amount"),
+    }
+    position.setdefault("quote_observations", []).append(record)
+    return record
+
+
 def close_quote_paper_position(
     account: dict[str, Any],
     mint: str,
@@ -358,6 +382,8 @@ def close_quote_paper_position(
         "reason": reason,
         "entry_score": position.get("score"),
         "entry_quote": position["entry_quote"],
+        "preflight_round_trip": position.get("preflight_round_trip"),
+        "quote_observations": position.get("quote_observations", []),
         "exit_quote": exit_quote,
         "fill_model": "Jupiter quoted minimum output thresholds; not an on-chain fill",
     }
@@ -447,9 +473,10 @@ def run_quote_aware_probe(
                 # A reverse quote is a live mark. It is not treated as a fill until an exit rule fires.
                 mark = quote_client.quote(mint, USDC_MINT, int(position["token_amount_raw"]))
                 pnl = calculate_quote_pnl(position["entry_quote"], mark)
-                position["last_minimum_pnl_pct"] = pnl["minimum_net_pnl_pct"]
-                position["last_expected_pnl_pct"] = pnl["expected_net_pnl_pct"]
-                position["last_quote_at"] = mark["quoted_at"]
+                observation = record_quote_observation(position, mark, pnl, observed_at=time.time())
+                position["last_minimum_pnl_pct"] = observation["minimum_net_pnl_pct"]
+                position["last_expected_pnl_pct"] = observation["expected_net_pnl_pct"]
+                position["last_quote_at"] = observation["quote_at"]
                 position["peak_minimum_pnl_pct"] = max(
                     float(position.get("peak_minimum_pnl_pct", pnl["minimum_net_pnl_pct"])),
                     pnl["minimum_net_pnl_pct"],
@@ -553,6 +580,9 @@ def evaluate_candidate(
 
     jupiter_token = pair.get("jupiterToken") or {}
     jupiter_audit = jupiter_token.get("audit") if isinstance(jupiter_token, dict) else {}
+    jupiter_tags = {str(tag).lower() for tag in (jupiter_token.get("tags") or [])} if isinstance(jupiter_token, dict) else set()
+    if jupiter_tags & JUPITER_DISALLOWED_TAGS:
+        return {"eligible": False, "reason": "jupiter_non_meme_category", "mint": mint}
     if isinstance(jupiter_audit, dict) and jupiter_audit.get("isSus") is True:
         return {"eligible": False, "reason": "jupiter_flagged_suspicious", "mint": mint}
 
@@ -621,6 +651,7 @@ def evaluate_candidate(
         "buy_sell_ratio": round(ratio, 4),
         "score": score,
         "organic_score": organic_score,
+        "jupiter_tags": sorted(jupiter_tags),
         "jupiter_verified": jupiter_token.get("isVerified") if isinstance(jupiter_token, dict) else None,
         "jupiter_top_holders_pct": _number(jupiter_audit.get("topHoldersPercentage")) if isinstance(jupiter_audit, dict) else None,
         "pair_address": pair.get("pairAddress"),
