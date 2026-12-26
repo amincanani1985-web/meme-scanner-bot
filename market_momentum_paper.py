@@ -345,6 +345,15 @@ def calculate_quote_pnl(
     }
 
 
+def calculate_quote_pnl_for_client(
+    entry_quote: dict[str, Any],
+    exit_quote: dict[str, Any],
+    quote_client: Any,
+) -> dict[str, Any]:
+    sol_price = _number(getattr(quote_client, "sol_price_usd", None))
+    return calculate_quote_pnl(entry_quote, exit_quote, sol_price_usd=sol_price)
+
+
 def open_quote_paper_position(
     account: dict[str, Any],
     candidate: dict[str, Any],
@@ -371,7 +380,7 @@ def open_quote_paper_position(
     preflight_exit_quote = quote_client.quote(
         mint, USDC_MINT, int(entry_quote["min_out_amount"])
     )
-    preflight_pnl = calculate_quote_pnl(entry_quote, preflight_exit_quote, sol_price_usd=sol_price)
+    preflight_pnl = calculate_quote_pnl_for_client(entry_quote, preflight_exit_quote, quote_client)
     if preflight_pnl["minimum_net_pnl_pct"] < -MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT:
         raise ValueError(
             f"round_trip_cost_exceeded:{preflight_pnl['minimum_net_pnl_pct']}"
@@ -455,7 +464,7 @@ def close_quote_paper_position(
         raise ValueError("paper_position_not_found")
     exit_quote = quote_client.quote(mint, USDC_MINT, int(position["token_amount_raw"]))
     sol_price = _number(getattr(quote_client, "sol_price_usd", None))
-    pnl = calculate_quote_pnl(position["entry_quote"], exit_quote, sol_price_usd=sol_price)
+    pnl = calculate_quote_pnl_for_client(position["entry_quote"], exit_quote, quote_client)
     trade = {
         "mint": mint,
         "symbol": position.get("symbol"),
@@ -582,7 +591,7 @@ def run_quote_aware_probe(
             try:
                 # A reverse quote is a live mark. It is not treated as a fill until an exit rule fires.
                 mark = quote_client.quote(mint, USDC_MINT, int(position["token_amount_raw"]))
-                pnl = calculate_quote_pnl(position["entry_quote"], mark)
+                pnl = calculate_quote_pnl_for_client(position["entry_quote"], mark, quote_client)
                 observation = record_quote_observation(position, mark, pnl, observed_at=time.time())
                 position["last_minimum_pnl_pct"] = observation["minimum_net_pnl_pct"]
                 position["last_expected_pnl_pct"] = observation["expected_net_pnl_pct"]
