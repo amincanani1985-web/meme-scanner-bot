@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Independent, zero-cost Solana market-momentum paper-trading pilot.
 
-Uses public DexScreener market snapshots only. It never signs transactions,
-requests wallet permissions, or submits real orders. Its ledger is separate
+Uses public DexScreener and keyless Jupiter market data. It never signs
+transactions, requests wallet permissions, or submits real orders. Its ledger is separate
 from the historical paper account and does not alter the production entry lock.
 """
 from __future__ import annotations
