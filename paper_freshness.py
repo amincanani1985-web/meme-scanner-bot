@@ -112,10 +112,12 @@ def build_freshness(state, trades_path, shadow_observations_path, shadow_paths_p
     if validation and validation != "validated":
         lock_reasons.append("strategy_not_validated:" + validation)
     last_cycle = _iso(state.get("last_run")) if isinstance(state, dict) else None
+    last_monitor = _iso(state.get("last_position_monitor")) if isinstance(state, dict) else None
     last_scan = _iso(scan.get("timestamp"))
     return {
         "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "last_cycle_at": last_cycle,
+        "last_position_monitor_at": last_monitor,
         "last_paper_scan_at": last_scan,
         "last_paper_trade_at": last_trade,
         "last_shadow_observation_at": last_shadow,
@@ -124,6 +126,7 @@ def build_freshness(state, trades_path, shadow_observations_path, shadow_paths_p
         "shadow_observation_count": shadow_count,
         "shadow_path_count": path_count,
         "paper_cycle_age_seconds": _age_seconds(last_cycle, now),
+        "position_monitor_age_seconds": _age_seconds(last_monitor, now),
         "paper_scan_age_seconds": _age_seconds(last_scan, now),
         "paper_trade_age_seconds": _age_seconds(last_trade, now),
         "shadow_observation_age_seconds": _age_seconds(last_shadow, now),
