@@ -87,7 +87,8 @@ JUPITER_ORDER_API = "https://api.jup.ag/swap/v2/order"
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 USDC_DECIMALS = 6
 MAX_ENTRY_PRICE_IMPACT_PCT = 1.5
-MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 1.0
+MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 0.5
+QUOTE_STOP_LOSS_PCT = 4.0
 QUOTE_TAKE_PROFIT_PCT = 0.10
 JUPITER_DISALLOWED_TAGS = {"stocks", "lst"}
 
@@ -434,6 +435,7 @@ def run_quote_aware_probe(
     import requests
 
     cfg = {**DEFAULT_CONFIG, **(config or {})}
+    cfg["stop_loss_pct"] = min(float(cfg.get("stop_loss_pct", QUOTE_STOP_LOSS_PCT)), QUOTE_STOP_LOSS_PCT)
     session = session or requests.Session()
     jupiter_limiter = JupiterRateLimiter(sleep=sleep)
     quote_client = JupiterQuoteClient(session, limiter=jupiter_limiter)
@@ -532,6 +534,7 @@ def run_quote_aware_probe(
             "max_entry_price_impact_pct": MAX_ENTRY_PRICE_IMPACT_PCT,
             "max_immediate_round_trip_loss_pct": MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT,
             "net_take_profit_pct": QUOTE_TAKE_PROFIT_PCT,
+            "net_stop_loss_pct": QUOTE_STOP_LOSS_PCT,
         },
         "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
         "generated_at": _utc(),
