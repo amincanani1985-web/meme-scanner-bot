@@ -78,6 +78,317 @@ def _utc(ts: float | None = None) -> str:
     return datetime.fromtimestamp(ts or time.time(), timezone.utc).isoformat()
 
 
+
+JUPITER_ORDER_API = "https://api.jup.ag/swap/v2/order"
+USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+USDC_DECIMALS = 6
+
+
+def parse_jupiter_quote(
+    payload: dict[str, Any],
+    input_mint: str,
+    output_mint: str,
+    input_amount: int,
+) -> dict[str, Any]:
+    """Validate a quote-only response; never accept or use a transaction."""
+    if not isinstance(payload, dict):
+        raise ValueError("invalid_quote_payload")
+    if payload.get("inputMint") != input_mint or payload.get("outputMint") != output_mint:
+        raise ValueError("quote_mint_mismatch")
+    in_amount = _number(payload.get("inAmount"))
+    out_amount = _number(payload.get("outAmount"))
+    min_out = _number(payload.get("otherAmountThreshold"))
+    if in_amount is None or int(in_amount) != int(input_amount):
+        raise ValueError("quote_input_amount_mismatch")
+    if out_amount is None or min_out is None or out_amount <= 0 or min_out <= 0:
+        raise ValueError("quote_has_no_executable_output")
+    if payload.get("transaction") is not None:
+        raise ValueError("transaction_response_rejected")
+    return {
+        "input_mint": input_mint,
+        "output_mint": output_mint,
+        "in_amount": int(in_amount),
+        "out_amount": int(out_amount),
+        "min_out_amount": int(min_out),
+        "price_impact_pct": _number(payload.get("priceImpact")),
+        "fee_bps": _number(payload.get("feeBps")),
+        "router": payload.get("router"),
+        "route_plan": payload.get("routePlan") or [],
+        "quoted_at": _utc(),
+        "quote_source": "Jupiter Swap API v2 /order (quote only)",
+    }
+
+
+class JupiterQuoteClient:
+    """Keyless quote-only client respecting the documented 0.5 req/sec limit."""
+
+    def __init__(
+        self,
+        session: Any,
+        sleep=time.sleep,
+        clock=time.monotonic,
+        min_interval: float = 2.1,
+    ):
+        self.session = session
+        self.sleep = sleep
+        self.clock = clock
+        self.min_interval = max(2.0, float(min_interval))
+        self.last_request_at: float | None = None
+
+    def quote(self, input_mint: str, output_mint: str, amount: int) -> dict[str, Any]:
+        amount = int(amount)
+        if amount <= 0:
+            raise ValueError("quote_amount_must_be_positive")
+        now = self.clock()
+        if self.last_request_at is not None:
+            wait = self.min_interval - (now - self.last_request_at)
+            if wait > 0:
+                self.sleep(wait)
+        self.last_request_at = self.clock()
+        response = self.session.get(
+            JUPITER_ORDER_API,
+            params={
+                "inputMint": input_mint,
+                "outputMint": output_mint,
+                "amount": amount,
+                "swapMode": "ExactIn",
+            },
+            timeout=15,
+            headers={"User-Agent": "market-momentum-paper-pilot/2.0"},
+        )
+        response.raise_for_status()
+        return parse_jupiter_quote(response.json(), input_mint, output_mint, amount)
+
+
+def calculate_quote_pnl(
+    entry_quote: dict[str, Any],
+    exit_quote: dict[str, Any],
+    stable_decimals: int = USDC_DECIMALS,
+) -> dict[str, Any]:
+    """Calculate paper PnL using Jupiter's minimum output thresholds, not guessed bps."""
+    if entry_quote.get("input_mint") != USDC_MINT:
+        raise ValueError("entry_quote_must_spend_usdc")
+    if exit_quote.get("output_mint") != USDC_MINT:
+        raise ValueError("exit_quote_must_return_usdc")
+    if exit_quote.get("input_mint") != entry_quote.get("output_mint"):
+        raise ValueError("round_trip_mint_mismatch")
+    token_amount = int(entry_quote.get("min_out_amount") or 0)
+    if token_amount <= 0 or int(exit_quote.get("in_amount") or 0) != token_amount:
+        raise ValueError("exit_quote_amount_mismatch")
+    scale = 10 ** int(stable_decimals)
+    cost_usd = int(entry_quote["in_amount"]) / scale
+    expected_exit_usd = int(exit_quote["out_amount"]) / scale
+    minimum_exit_usd = int(exit_quote["min_out_amount"]) / scale
+    return {
+        "token_amount_raw": token_amount,
+        "cost_basis_usd": round(cost_usd, 8),
+        "expected_exit_usd": round(expected_exit_usd, 8),
+        "minimum_exit_usd": round(minimum_exit_usd, 8),
+        "expected_net_pnl_usd": round(expected_exit_usd - cost_usd, 8),
+        "minimum_net_pnl_usd": round(minimum_exit_usd - cost_usd, 8),
+        "expected_net_pnl_pct": round((expected_exit_usd / cost_usd - 1) * 100, 5),
+        "minimum_net_pnl_pct": round((minimum_exit_usd / cost_usd - 1) * 100, 5),
+        "entry_price_impact_pct": entry_quote.get("price_impact_pct"),
+        "exit_price_impact_pct": exit_quote.get("price_impact_pct"),
+        "entry_fee_bps": entry_quote.get("fee_bps"),
+        "exit_fee_bps": exit_quote.get("fee_bps"),
+    }
+
+
+def open_quote_paper_position(
+    account: dict[str, Any],
+    candidate: dict[str, Any],
+    quote_client: JupiterQuoteClient,
+    now: float | None = None,
+    position_size_usd: float = 2.0,
+) -> dict[str, Any]:
+    """Open a simulated position only after a fresh route quote exists."""
+    now = time.time() if now is None else float(now)
+    mint = str(candidate.get("mint") or "")
+    size = max(0.0, float(position_size_usd))
+    amount = int(round(size * (10 ** USDC_DECIMALS)))
+    if not mint or amount <= 0 or mint in account.setdefault("positions", {}):
+        raise ValueError("invalid_or_duplicate_paper_position")
+    if (_number(account.get("cash"), 0.0) or 0.0) < size:
+        raise ValueError("insufficient_paper_cash")
+    entry_quote = quote_client.quote(USDC_MINT, mint, amount)
+    position = {
+        "mint": mint,
+        "symbol": candidate.get("symbol") or mint[:8],
+        "entry_time": now,
+        "entry_quote": entry_quote,
+        "token_amount_raw": entry_quote["min_out_amount"],
+        "cost_basis_usd": size,
+        "score": candidate.get("score"),
+        "entry_liquidity_usd": candidate.get("liquidity_usd"),
+        "status": "open",
+    }
+    account["positions"][mint] = position
+    account["cash"] = round(float(account["cash"]) - size, 8)
+    return dict(position)
+
+
+def close_quote_paper_position(
+    account: dict[str, Any],
+    mint: str,
+    quote_client: JupiterQuoteClient,
+    now: float | None = None,
+    reason: str = "probe_window_end",
+) -> dict[str, Any]:
+    """Close only against a fresh reverse route quote; never fabricate a fill."""
+    now = time.time() if now is None else float(now)
+    position = account.setdefault("positions", {}).get(mint)
+    if not position:
+        raise ValueError("paper_position_not_found")
+    exit_quote = quote_client.quote(mint, USDC_MINT, int(position["token_amount_raw"]))
+    pnl = calculate_quote_pnl(position["entry_quote"], exit_quote)
+    trade = {
+        "mint": mint,
+        "symbol": position.get("symbol"),
+        "entry_time": _utc(float(position["entry_time"])),
+        "exit_time": _utc(now),
+        "position_size_usd": position["cost_basis_usd"],
+        "net_pnl_usd": pnl["minimum_net_pnl_usd"],
+        "net_pnl_pct": pnl["minimum_net_pnl_pct"],
+        "expected_net_pnl_usd": pnl["expected_net_pnl_usd"],
+        "expected_net_pnl_pct": pnl["expected_net_pnl_pct"],
+        "minimum_exit_usd": pnl["minimum_exit_usd"],
+        "expected_exit_usd": pnl["expected_exit_usd"],
+        "entry_price_impact_pct": pnl["entry_price_impact_pct"],
+        "exit_price_impact_pct": pnl["exit_price_impact_pct"],
+        "entry_fee_bps": pnl["entry_fee_bps"],
+        "exit_fee_bps": pnl["exit_fee_bps"],
+        "hold_seconds": round(max(0.0, now - float(position["entry_time"])), 2),
+        "reason": reason,
+        "entry_score": position.get("score"),
+        "entry_quote": position["entry_quote"],
+        "exit_quote": exit_quote,
+        "fill_model": "Jupiter quoted minimum output thresholds; not an on-chain fill",
+    }
+    account["cash"] = round(
+        float(account.get("cash", 0.0)) + pnl["minimum_exit_usd"], 8
+    )
+    account.setdefault("closed_trades", []).append(trade)
+    del account["positions"][mint]
+    return trade
+
+
+def run_quote_aware_probe(
+    duration_seconds: float = 120.0,
+    poll_seconds: float = 20.0,
+    max_positions: int = 2,
+    position_size_usd: float = 2.0,
+    session: Any = None,
+    sleep=time.sleep,
+    config: dict[str, float] | None = None,
+    profile: str = "exploratory",
+) -> dict[str, Any]:
+    """Run isolated paper positions using fresh Jupiter round-trip quotes only."""
+    import requests
+
+    cfg = {**DEFAULT_CONFIG, **(config or {})}
+    session = session or requests.Session()
+    quote_client = JupiterQuoteClient(session, sleep=sleep)
+    started = time.time()
+    deadline = started + max(0.0, float(duration_seconds))
+    account = new_account()
+    pairs, collection = collect_market_pairs(session)
+    candidates = select_candidates(
+        pairs, now_ms=int(started * 1000), max_candidates=max_positions, config=cfg
+    )
+    opened = []
+    quote_errors = []
+    for candidate in candidates:
+        try:
+            opened.append(open_quote_paper_position(
+                account, candidate, quote_client, now=started,
+                position_size_usd=position_size_usd,
+            ))
+        except Exception as exc:
+            quote_errors.append({"mint": candidate.get("mint"), "stage": "entry", "error": str(exc)[:180]})
+
+    observations = 0
+    while account["positions"] and time.time() < deadline:
+        sleep(min(max(1.0, float(poll_seconds)), max(0.0, deadline - time.time())))
+        for mint in list(account["positions"]):
+            position = account["positions"].get(mint)
+            if not position:
+                continue
+            try:
+                # A reverse quote is a live mark. It is not treated as a fill until an exit rule fires.
+                mark = quote_client.quote(mint, USDC_MINT, int(position["token_amount_raw"]))
+                pnl = calculate_quote_pnl(position["entry_quote"], mark)
+                position["last_minimum_pnl_pct"] = pnl["minimum_net_pnl_pct"]
+                position["last_expected_pnl_pct"] = pnl["expected_net_pnl_pct"]
+                position["last_quote_at"] = mark["quoted_at"]
+                position["peak_minimum_pnl_pct"] = max(
+                    float(position.get("peak_minimum_pnl_pct", pnl["minimum_net_pnl_pct"])),
+                    pnl["minimum_net_pnl_pct"],
+                )
+                age = time.time() - float(position["entry_time"])
+                reason = None
+                if pnl["minimum_net_pnl_pct"] <= -cfg["stop_loss_pct"]:
+                    reason = "quote_based_stop_loss"
+                elif (
+                    position["peak_minimum_pnl_pct"] >= cfg["take_profit_arm_pct"]
+                    and pnl["minimum_net_pnl_pct"] <= position["peak_minimum_pnl_pct"] - cfg["trailing_stop_pct"]
+                ):
+                    reason = "quote_based_trailing_stop"
+                elif age >= cfg["max_hold_seconds"]:
+                    reason = "max_hold_timeout"
+                if reason:
+                    # Use a fresh quote at close, never reuse the mark as a fill.
+                    close_quote_paper_position(account, mint, quote_client, now=time.time(), reason=reason)
+                observations += 1
+            except Exception as exc:
+                quote_errors.append({"mint": mint, "stage": "monitor_or_exit", "error": str(exc)[:180]})
+
+    for mint in list(account["positions"]):
+        try:
+            close_quote_paper_position(
+                account, mint, quote_client, now=time.time(), reason="probe_window_end"
+            )
+        except Exception as exc:
+            quote_errors.append({"mint": mint, "stage": "final_exit", "error": str(exc)[:180]})
+
+    open_cost = sum(float(p.get("cost_basis_usd", 0.0)) for p in account["positions"].values())
+    account["equity"] = round(float(account["cash"]) + open_cost, 8)
+    closed = account["closed_trades"]
+    report = {
+        "profile": profile,
+        "entry_config": cfg,
+        "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
+        "generated_at": _utc(),
+        "duration_seconds": round(time.time() - started, 2),
+        "data_sources": ["public DexScreener API", "Jupiter Swap API v2 quote-only /order"],
+        "api_key_used": False,
+        "wallet_or_transaction_used": False,
+        "research_only": True,
+        "live_trading_authorized": False,
+        "collection": collection,
+        "qualified_candidates": candidates,
+        "opened_positions": opened,
+        "closed_trades": closed,
+        "open_positions": list(account["positions"].values()),
+        "observations": observations,
+        "quote_errors": quote_errors,
+        "initial_equity_usd": account["initial_equity"],
+        "ending_equity_usd": account["equity"],
+        "net_pnl_usd": round(account["equity"] - account["initial_equity"], 8),
+        "closed_trade_count": len(closed),
+        "win_count": sum(1 for trade in closed if trade["net_pnl_usd"] > 0),
+        "loss_count": sum(1 for trade in closed if trade["net_pnl_usd"] < 0),
+        "limitations": [
+            "Jupiter quotes are route estimates, not signed or confirmed on-chain fills.",
+            "Minimum output thresholds are used for conservative paper PnL; actual fills can differ.",
+            "Network, account, token restrictions, and quote availability can prevent entry or exit.",
+            "No fixed slippage or fee percentage is invented; returned route fees and price impact are recorded.",
+            "No entry is forced and positions without a fresh exit quote remain open and are not marked closed.",
+        ],
+    }
+    return {"account": account, "report": report}
+
+
 def evaluate_candidate(
     pair: dict[str, Any],
     now_ms: int | None = None,
