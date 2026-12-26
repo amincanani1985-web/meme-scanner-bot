@@ -344,5 +344,54 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertIn("TOKEN", account["positions"])
 
 
+    def test_jupiter_token_discovery_uses_trending_traded_and_organic_feeds_keylessly(self):
+        from market_momentum_paper import discover_jupiter_token_mints
+        class Response:
+            def __init__(self, data): self.data = data
+            def raise_for_status(self): return None
+            def json(self): return self.data
+        class Session:
+            def __init__(self): self.calls = []
+            def get(self, url, **kwargs):
+                self.calls.append((url, kwargs))
+                if url.endswith("/toptrending/5m"):
+                    return Response([{"id": "mint-a", "organicScore": 82}])
+                if url.endswith("/toptraded/1h"):
+                    return Response([{"id": "mint-b", "organicScore": 76}, {"id": "mint-a", "organicScore": 83}])
+                return Response([{"id": "mint-c", "organicScore": 91}])
+        clock = [0.0]
+        sleeps = []
+        def sleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds
+        session = Session()
+        mints, metadata, diagnostics = discover_jupiter_token_mints(
+            session, limit=10, sleep=sleep, clock=lambda: clock[0]
+        )
+        self.assertEqual(mints, ["mint-a", "mint-b", "mint-c"])
+        self.assertEqual(metadata["mint-a"]["organicScore"], 83)
+        self.assertEqual(len(diagnostics), 3)
+        self.assertEqual(len(session.calls), 3)
+        self.assertNotIn("x-api-key", session.calls[0][1]["headers"])
+        self.assertGreaterEqual(sum(sleeps), 4.0)
+
+    def test_candidate_rejects_jupiter_flagged_suspicious_token(self):
+        now_ms = 1_800_000_000_000
+        candidate = pair()
+        candidate["jupiterToken"] = {"organicScore": 90, "audit": {"isSus": True}}
+        result = evaluate_candidate(candidate, now_ms=now_ms)
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["reason"], "jupiter_flagged_suspicious")
+
+    def test_candidate_score_uses_jupiter_organic_score_when_available(self):
+        now_ms = 1_800_000_000_000
+        low = evaluate_candidate(pair(), now_ms=now_ms)
+        high_pair = pair()
+        high_pair["jupiterToken"] = {"organicScore": 100, "isVerified": True, "audit": {}}
+        high = evaluate_candidate(high_pair, now_ms=now_ms)
+        self.assertGreater(high["score"], low["score"])
+        self.assertEqual(high["organic_score"], 100)
+
+
 if __name__ == "__main__":
     unittest.main()
