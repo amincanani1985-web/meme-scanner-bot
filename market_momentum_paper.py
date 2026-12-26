@@ -20,7 +20,7 @@ DISCOVERY_FEEDS = (
     "/token-boosts/latest/v1",
     "/token-boosts/top/v1",
     "/token-profiles/latest/v1",
-    "/token-profiles/recent/v1",
+    "/token-profiles/recent-updates/v1",
 )
 SEARCH_TERMS = (
     "2027", "Pyon", "ZOGE", "Imagine", "USELESS", "TAPP",
@@ -295,10 +295,10 @@ def update_positions(
             current_price / float(position["peak_price"]) - 1.0
         ) * 100.0 <= -cfg["trailing_stop_pct"]:
             reason = "trailing_stop"
-        elif age >= cfg["max_hold_seconds"]:
-            reason = "max_hold_timeout"
         elif force_close:
             reason = "probe_window_end"
+        elif age >= cfg["max_hold_seconds"]:
+            reason = "max_hold_timeout"
         if reason is None:
             continue
 
