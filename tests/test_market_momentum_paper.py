@@ -544,5 +544,24 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertNotIn("x-api-key", session.calls[0][1]["headers"])
 
 
+    def test_quote_pnl_helper_passes_live_sol_price_into_fee_calculation(self):
+        from types import SimpleNamespace
+        from market_momentum_paper import calculate_quote_pnl_for_client, USDC_MINT
+        entry = {
+            "input_mint": USDC_MINT, "output_mint": "TOKEN",
+            "in_amount": 2_000_000, "out_amount": 500_000, "min_out_amount": 490_000,
+            "signature_fee_lamports": 5000, "prioritization_fee_lamports": 0,
+        }
+        exit_quote = {
+            "input_mint": "TOKEN", "output_mint": USDC_MINT,
+            "in_amount": 490_000, "out_amount": 2_010_000, "min_out_amount": 2_010_000,
+            "signature_fee_lamports": 5000, "prioritization_fee_lamports": 0,
+        }
+        result = calculate_quote_pnl_for_client(
+            entry, exit_quote, SimpleNamespace(sol_price_usd=100.0)
+        )
+        self.assertAlmostEqual(result["network_fee_usd"], 0.001)
+
+
 if __name__ == "__main__":
     unittest.main()
