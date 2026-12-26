@@ -128,7 +128,10 @@ class MarketMomentumPaperTests(unittest.TestCase):
             pair("mint-high", liquidity=30000, volume_h1=20000, h1=8),
             pair("mint-bad", buys=1, sells=12),
         ]
-        selected = select_candidates(pairs, now_ms=now_ms, max_candidates=3)
+        selected = select_candidates(
+            pairs, now_ms=now_ms, max_candidates=3,
+            config={**DEFAULT_CONFIG, "min_entry_score": 0.0},
+        )
         self.assertEqual([item["mint"] for item in selected], ["mint-high", "mint-low"])
 
     def test_opens_independent_small_positions_with_entry_slippage_and_no_duplicates(self):
