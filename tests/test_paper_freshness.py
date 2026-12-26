@@ -33,6 +33,7 @@ class PaperFreshnessTests(unittest.TestCase):
                 "strategy": {"validation_status": "no_validated_candidate"},
                 "risk_control": {"status": "active"},
                 "paper_scan_diagnostics": {"timestamp": "2026-10-26T08:57:22Z"},
+                "last_position_monitor": "2026-12-26T11:59:30Z",
             }
             now = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
             result = build_freshness(state, trades, shadow, paths, now=now)
@@ -40,6 +41,8 @@ class PaperFreshnessTests(unittest.TestCase):
             self.assertEqual(result["last_paper_trade_at"], "2026-12-25T11:00:00Z")
             self.assertEqual(result["last_shadow_observation_at"], "2026-12-26T11:30:00Z")
             self.assertIsNotNone(result["last_shadow_path_at"])
+            self.assertEqual(result["last_position_monitor_at"], "2026-12-26T11:59:30Z")
+            self.assertEqual(result["position_monitor_age_seconds"], 30.0)
             self.assertEqual(result["paper_trade_count"], 2)
             self.assertEqual(result["shadow_observation_count"], 1)
             self.assertEqual(result["entry_lock_reason"], "strategy_not_validated:no_validated_candidate")
