@@ -173,6 +173,7 @@ def select_candidates(
     config: dict[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Deduplicate by mint, keep the deepest pair, and rank only qualified pairs."""
+    cfg = {**DEFAULT_CONFIG, **(config or {})}
     best_by_mint: dict[str, dict[str, Any]] = {}
     for pair in pairs or []:
         if not isinstance(pair, dict) or pair.get("chainId") != "solana":
