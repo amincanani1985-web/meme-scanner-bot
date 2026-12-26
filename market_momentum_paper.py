@@ -87,7 +87,8 @@ JUPITER_ORDER_API = "https://api.jup.ag/swap/v2/order"
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 USDC_DECIMALS = 6
 MAX_ENTRY_PRICE_IMPACT_PCT = 1.5
-MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 2.5
+MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 1.0
+QUOTE_TAKE_PROFIT_PCT = 0.10
 JUPITER_DISALLOWED_TAGS = {"stocks", "lst"}
 
 
@@ -348,6 +349,30 @@ def record_quote_observation(
     return record
 
 
+def quote_exit_reason(
+    position: dict[str, Any],
+    pnl: dict[str, Any],
+    now: float,
+    config: dict[str, float],
+) -> str | None:
+    """Choose exits from net, route-quoted PnL rather than raw token price."""
+    net_pct = float(pnl.get("minimum_net_pnl_pct", -999.0))
+    take_profit = float(config.get("take_profit_pct", QUOTE_TAKE_PROFIT_PCT))
+    if net_pct >= take_profit:
+        return "quote_based_take_profit"
+    if net_pct <= -float(config["stop_loss_pct"]):
+        return "quote_based_stop_loss"
+    peak = float(position.get("peak_minimum_pnl_pct", net_pct))
+    if (
+        peak >= float(config["take_profit_arm_pct"])
+        and net_pct <= peak - float(config["trailing_stop_pct"])
+    ):
+        return "quote_based_trailing_stop"
+    if float(now) - float(position["entry_time"]) >= float(config["max_hold_seconds"]):
+        return "max_hold_timeout"
+    return None
+
+
 def close_quote_paper_position(
     account: dict[str, Any],
     mint: str,
@@ -481,17 +506,7 @@ def run_quote_aware_probe(
                     float(position.get("peak_minimum_pnl_pct", pnl["minimum_net_pnl_pct"])),
                     pnl["minimum_net_pnl_pct"],
                 )
-                age = time.time() - float(position["entry_time"])
-                reason = None
-                if pnl["minimum_net_pnl_pct"] <= -cfg["stop_loss_pct"]:
-                    reason = "quote_based_stop_loss"
-                elif (
-                    position["peak_minimum_pnl_pct"] >= cfg["take_profit_arm_pct"]
-                    and pnl["minimum_net_pnl_pct"] <= position["peak_minimum_pnl_pct"] - cfg["trailing_stop_pct"]
-                ):
-                    reason = "quote_based_trailing_stop"
-                elif age >= cfg["max_hold_seconds"]:
-                    reason = "max_hold_timeout"
+                reason = quote_exit_reason(position, pnl, time.time(), cfg)
                 if reason:
                     # Use a fresh quote at close, never reuse the mark as a fill.
                     close_quote_paper_position(account, mint, quote_client, now=time.time(), reason=reason)
@@ -516,6 +531,7 @@ def run_quote_aware_probe(
         "quote_cost_limits": {
             "max_entry_price_impact_pct": MAX_ENTRY_PRICE_IMPACT_PCT,
             "max_immediate_round_trip_loss_pct": MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT,
+            "net_take_profit_pct": QUOTE_TAKE_PROFIT_PCT,
         },
         "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
         "generated_at": _utc(),
