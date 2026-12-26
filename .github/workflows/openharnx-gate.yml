@@ -1,0 +1,41 @@
+name: OpenHarnX independent verification
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # This repository currently uses unittest. pytest can collect unittest.TestCase
+      # tests, allowing OpenHarnX to lock the existing tests/ suite without rewriting it.
+      # Install only the currently declared runtime dependency and the test runner,
+      # both pinned; do not execute setup scripts from the candidate requirements file.
+      - name: Prepare isolated Python test environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m venv venv
+          venv/bin/python -m pip install --disable-pip-version-check "pytest==8.3.5" "requests==2.32.5"
+
+      - id: ohx
+        uses: rupeshpoojary9/OpenHarnX@2ea714cffcf425d0220d03d5d6802a32707acb05 # v0.1.1
+
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: openharnx-gate-report
+          path: ${{ steps.ohx.outputs.report }}
