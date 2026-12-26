@@ -7,6 +7,7 @@ from market_momentum_paper import (
     evaluate_candidate,
     new_account,
     open_paper_positions,
+    SEARCH_TERMS,
     select_candidates,
     update_positions,
 )
@@ -41,21 +42,25 @@ def pair(
 
 class MarketMomentumPaperTests(unittest.TestCase):
 
-    def test_discovery_interleaves_feeds_and_includes_search_results(self):
+    def test_discovery_interleaves_feeds_and_queries_all_search_terms(self):
         feeds = [
             [{"chainId": "solana", "tokenAddress": f"feed-{feed}-{i}"} for i in range(25)]
             for feed in range(4)
         ]
-        search = {"pairs": [{
-            "chainId": "solana",
-            "baseToken": {"address": "search-mint"},
-        }]}
-        with patch("market_momentum_paper._request_json", side_effect=feeds + [search] * 10) as request:
+        searches = [
+            {"pairs": [{
+                "chainId": "solana",
+                "baseToken": {"address": f"search-{i}"},
+            }]}
+            for i, _ in enumerate(SEARCH_TERMS)
+        ]
+        with patch("market_momentum_paper._request_json", side_effect=feeds + searches) as request:
             mints, diagnostics = discover_mints(object(), limit=90)
-        self.assertIn("search-mint", mints)
-        self.assertEqual(len(mints), 61)
+        self.assertTrue(all(f"search-{i}" in mints for i in range(len(SEARCH_TERMS))))
+        self.assertEqual(len(mints), 70)
         self.assertEqual(len(diagnostics["feeds"]), 4)
-        self.assertGreaterEqual(request.call_count, 5)
+        self.assertEqual(len(diagnostics["search"]), len(SEARCH_TERMS))
+        self.assertEqual(request.call_count, 4 + len(SEARCH_TERMS))
 
     def test_candidate_requires_fresh_liquid_market_with_confirmed_buy_pressure(self):
         now_ms = 1_800_000_000_000
