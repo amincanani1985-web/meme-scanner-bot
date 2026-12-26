@@ -432,7 +432,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
             quote_exit_reason(position, {"minimum_net_pnl_pct": 0.05}, 150.0, config)
         )
 
-    def test_quote_entry_rejects_round_trip_cost_above_tighter_one_percent_limit(self):
+    def test_quote_entry_rejects_round_trip_cost_above_half_percent_limit(self):
         from market_momentum_paper import open_quote_paper_position, USDC_MINT
         class Quotes:
             def __init__(self): self.calls = 0
@@ -447,8 +447,8 @@ class JupiterQuotePaperTests(unittest.TestCase):
                     }
                 return {
                     "input_mint": "TOKEN", "output_mint": USDC_MINT,
-                    "in_amount": 490_000, "out_amount": 1_970_000,
-                    "min_out_amount": 1_970_000, "price_impact_pct": -0.6,
+                    "in_amount": 490_000, "out_amount": 1_982_000,
+                    "min_out_amount": 1_982_000, "price_impact_pct": -0.6,
                     "fee_bps": 10,
                 }
         account = new_account()
@@ -458,6 +458,25 @@ class JupiterQuotePaperTests(unittest.TestCase):
                 now=1_800_000_000, position_size_usd=2,
             )
         self.assertEqual(account["cash"], 1000.0)
+
+
+    def test_quote_stop_loss_uses_four_percent_net_threshold(self):
+        from market_momentum_paper import quote_exit_reason
+        config = {
+            "take_profit_pct": 0.10,
+            "stop_loss_pct": 4.0,
+            "take_profit_arm_pct": 8.0,
+            "trailing_stop_pct": 4.0,
+            "max_hold_seconds": 180.0,
+        }
+        position = {"entry_time": 100.0, "peak_minimum_pnl_pct": -3.8}
+        self.assertEqual(
+            quote_exit_reason(position, {"minimum_net_pnl_pct": -4.2}, 150.0, config),
+            "quote_based_stop_loss",
+        )
+        self.assertIsNone(
+            quote_exit_reason(position, {"minimum_net_pnl_pct": -3.8}, 150.0, config)
+        )
 
 
 if __name__ == "__main__":
