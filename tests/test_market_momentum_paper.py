@@ -205,15 +205,15 @@ class JupiterQuotePaperTests(unittest.TestCase):
             parse_jupiter_quote({**payload, "inAmount": "1999999"}, "USDC", "TOKEN", 2000000)
 
     def test_quote_pnl_uses_minimum_entry_output_and_exit_threshold_not_fixed_slippage(self):
-        from market_momentum_paper import calculate_quote_pnl
+        from market_momentum_paper import calculate_quote_pnl, USDC_MINT
         entry = {
-            "input_mint": "USDC", "output_mint": "TOKEN",
+            "input_mint": USDC_MINT, "output_mint": "TOKEN",
             "in_amount": 2_000_000, "out_amount": 500_000,
             "min_out_amount": 490_000, "price_impact_pct": -0.2,
             "fee_bps": 8,
         }
         exit_quote = {
-            "input_mint": "TOKEN", "output_mint": "USDC",
+            "input_mint": "TOKEN", "output_mint": USDC_MINT,
             "in_amount": 490_000, "out_amount": 2_100_000,
             "min_out_amount": 2_079_000, "price_impact_pct": -0.3,
             "fee_bps": 8,
