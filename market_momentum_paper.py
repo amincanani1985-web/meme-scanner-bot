@@ -286,8 +286,9 @@ def update_positions(
         entry_price = float(position["entry_price"])
         peak_return = (float(position["peak_price"]) / entry_price - 1.0) * 100.0
         exit_price = current_price * (1.0 - cfg["exit_slippage_bps"] / 10000.0)
-        gross_return = (exit_price / entry_price - 1.0) * 100.0
-        net_return = gross_return - cfg["fee_reserve_pct"]
+        net_return = (
+            (exit_price / entry_price) * (1.0 - cfg["fee_reserve_pct"] / 100.0) - 1.0
+        ) * 100.0
         reason = None
         if net_return <= -cfg["stop_loss_pct"]:
             reason = "hard_stop_loss"
@@ -359,23 +360,37 @@ def _request_json(session: Any, path: str, params: dict[str, Any] | None = None)
 
 
 def discover_mints(session: Any, limit: int = 90) -> tuple[list[str], dict[str, Any]]:
-    mints: list[str] = []
+    """Interleave a bounded sample from public feeds before filling from search."""
+    feed_batches: list[list[str]] = []
     feed_status = []
     for path in DISCOVERY_FEEDS:
         try:
             payload = _request_json(session, path)
-            found = [
-                item.get("tokenAddress")
-                for item in payload if isinstance(payload, list)
-                and isinstance(item, dict) and item.get("chainId") == "solana"
-            ] if isinstance(payload, list) else []
-            before = len(mints)
-            for mint in found:
-                if isinstance(mint, str) and mint and mint not in mints:
-                    mints.append(mint)
-            feed_status.append({"feed": path, "status": "ok", "new_mints": len(mints) - before})
+            found = []
+            if isinstance(payload, list):
+                for item in payload:
+                    if not isinstance(item, dict) or item.get("chainId") != "solana":
+                        continue
+                    mint = item.get("tokenAddress")
+                    if isinstance(mint, str) and mint and mint not in found:
+                        found.append(mint)
+            feed_batches.append(found[:15])
+            feed_status.append({"feed": path, "status": "ok", "available_mints": len(found)})
         except Exception as exc:
+            feed_batches.append([])
             feed_status.append({"feed": path, "status": "error", "error": str(exc)[:180]})
+
+    mints: list[str] = []
+    # Round-robin keeps one large newest-token feed from consuming the entire
+    # candidate budget before established, searchable Solana pairs are included.
+    for index in range(max((len(batch) for batch in feed_batches), default=0)):
+        for batch in feed_batches:
+            if index < len(batch) and batch[index] not in mints:
+                mints.append(batch[index])
+                if len(mints) >= limit:
+                    break
+        if len(mints) >= limit:
+            break
 
     search_status = []
     for term in SEARCH_TERMS:
@@ -391,11 +406,12 @@ def discover_mints(session: Any, limit: int = 90) -> tuple[list[str], dict[str, 
                 address = (pair.get("baseToken") or {}).get("address")
                 if isinstance(address, str) and address and address not in mints:
                     mints.append(address)
+                    if len(mints) >= limit:
+                        break
             search_status.append({"term": term, "status": "ok", "new_mints": len(mints) - before})
         except Exception as exc:
             search_status.append({"term": term, "status": "error", "error": str(exc)[:180]})
     return mints[:limit], {"feeds": feed_status, "search": search_status}
-
 
 def fetch_pairs(session: Any, mints: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
     pairs: list[dict[str, Any]] = []
