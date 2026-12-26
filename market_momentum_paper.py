@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 
 API = "https://api.dexscreener.com"
+JUPITER_TOKENS_API = "https://api.jup.ag/tokens/v2"
+JUPITER_TOKEN_FEEDS = ("/toptrending/5m", "/toptraded/1h", "/toporganicscore/5m")
 DISCOVERY_FEEDS = (
     "/token-boosts/latest/v1",
     "/token-boosts/top/v1",
@@ -123,8 +125,26 @@ def parse_jupiter_quote(
     }
 
 
+class JupiterRateLimiter:
+    """Share one keyless 0.5 req/sec budget across Jupiter endpoints."""
+
+    def __init__(self, sleep=time.sleep, clock=time.monotonic, min_interval: float = 2.1):
+        self.sleep = sleep
+        self.clock = clock
+        self.min_interval = max(2.0, float(min_interval))
+        self.last_request_at: float | None = None
+
+    def wait(self) -> None:
+        now = self.clock()
+        if self.last_request_at is not None:
+            delay = self.min_interval - (now - self.last_request_at)
+            if delay > 0:
+                self.sleep(delay)
+        self.last_request_at = self.clock()
+
+
 class JupiterQuoteClient:
-    """Keyless quote-only client respecting the documented 0.5 req/sec limit."""
+    """Keyless quote-only client respecting the shared 0.5 req/sec limit."""
 
     def __init__(
         self,
@@ -132,12 +152,10 @@ class JupiterQuoteClient:
         sleep=time.sleep,
         clock=time.monotonic,
         min_interval: float = 2.1,
+        limiter: JupiterRateLimiter | None = None,
     ):
         self.session = session
-        self.sleep = sleep
-        self.clock = clock
-        self.min_interval = max(2.0, float(min_interval))
-        self.last_request_at: float | None = None
+        self.limiter = limiter or JupiterRateLimiter(sleep=sleep, clock=clock, min_interval=min_interval)
         self.request_count = 0
         self.success_count = 0
 
@@ -145,12 +163,7 @@ class JupiterQuoteClient:
         amount = int(amount)
         if amount <= 0:
             raise ValueError("quote_amount_must_be_positive")
-        now = self.clock()
-        if self.last_request_at is not None:
-            wait = self.min_interval - (now - self.last_request_at)
-            if wait > 0:
-                self.sleep(wait)
-        self.last_request_at = self.clock()
+        self.limiter.wait()
         response = self.session.get(
             JUPITER_ORDER_API,
             params={
@@ -167,6 +180,67 @@ class JupiterQuoteClient:
         quote = parse_jupiter_quote(response.json(), input_mint, output_mint, amount)
         self.success_count += 1
         return quote
+
+
+class JupiterTokenDiscoveryClient:
+    """Read-only keyless discovery from Jupiter's organic/trending token feeds."""
+
+    def __init__(self, session: Any, limiter: JupiterRateLimiter | None = None):
+        self.session = session
+        self.limiter = limiter or JupiterRateLimiter()
+        self.request_count = 0
+        self.success_count = 0
+
+    def get(self, path: str) -> Any:
+        self.limiter.wait()
+        response = self.session.get(
+            JUPITER_TOKENS_API + path,
+            timeout=15,
+            headers={"User-Agent": "market-momentum-paper-pilot/2.0"},
+        )
+        self.request_count += 1
+        response.raise_for_status()
+        payload = response.json()
+        self.success_count += 1
+        return payload
+
+
+def discover_jupiter_token_mints(
+    session: Any,
+    limit: int = 100,
+    sleep=time.sleep,
+    clock=time.monotonic,
+    limiter: JupiterRateLimiter | None = None,
+) -> tuple[list[str], dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    """Collect and deduplicate Jupiter trending/traded/organic token metadata."""
+    shared_limiter = limiter or JupiterRateLimiter(sleep=sleep, clock=clock)
+    client = JupiterTokenDiscoveryClient(session, limiter=shared_limiter)
+    mints: list[str] = []
+    metadata: dict[str, dict[str, Any]] = {}
+    diagnostics = []
+    for path in JUPITER_TOKEN_FEEDS:
+        try:
+            payload = client.get(path)
+            found = 0
+            if isinstance(payload, list):
+                for token in payload:
+                    if not isinstance(token, dict):
+                        continue
+                    mint = token.get("id")
+                    if not isinstance(mint, str) or not mint:
+                        continue
+                    found += 1
+                    if mint not in mints:
+                        mints.append(mint)
+                    previous = metadata.get(mint) or {}
+                    score = _number(token.get("organicScore"), -1.0) or -1.0
+                    previous_score = _number(previous.get("organicScore"), -1.0) or -1.0
+                    if mint not in metadata or score >= previous_score:
+                        metadata[mint] = token
+            diagnostics.append({"feed": path, "status": "ok", "available_tokens": found})
+        except Exception as exc:
+            diagnostics.append({"feed": path, "status": "error", "error": str(exc)[:180]})
+    return mints[:max(0, int(limit))], metadata, diagnostics
 
 
 def calculate_quote_pnl(
