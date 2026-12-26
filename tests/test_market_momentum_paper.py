@@ -1,7 +1,9 @@
 import unittest
+from unittest.mock import patch
 
 from market_momentum_paper import (
     DEFAULT_CONFIG,
+    discover_mints,
     evaluate_candidate,
     new_account,
     open_paper_positions,
@@ -38,6 +40,23 @@ def pair(
 
 
 class MarketMomentumPaperTests(unittest.TestCase):
+
+    def test_discovery_interleaves_feeds_and_includes_search_results(self):
+        feeds = [
+            [{"chainId": "solana", "tokenAddress": f"feed-{feed}-{i}"} for i in range(25)]
+            for feed in range(4)
+        ]
+        search = {"pairs": [{
+            "chainId": "solana",
+            "baseToken": {"address": "search-mint"},
+        }]}
+        with patch("market_momentum_paper._request_json", side_effect=feeds + [search] * 10) as request:
+            mints, diagnostics = discover_mints(object(), limit=90)
+        self.assertIn("search-mint", mints)
+        self.assertEqual(len(mints), 61)
+        self.assertEqual(len(diagnostics["feeds"]), 4)
+        self.assertGreaterEqual(request.call_count, 5)
+
     def test_candidate_requires_fresh_liquid_market_with_confirmed_buy_pressure(self):
         now_ms = 1_800_000_000_000
         result = evaluate_candidate(pair(), now_ms=now_ms)
