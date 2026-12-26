@@ -94,7 +94,6 @@ class WorkflowSafetyTests(unittest.TestCase):
         post_entry = workflow.index("- name: Monitor newly opened paper positions immediately")
         refresh = workflow.index("- name: Refresh learning reports after the latest outcomes")
         self.assertLess(initial, scan)
-        self.assertLess(initial, scan)
         self.assertLess(scan, post_entry)
         self.assertLess(post_entry, refresh)
         # Keep one pre-scan observation for existing positions and reserve the
@@ -205,11 +204,13 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertNotIn("github.event_name == 'push'", scenario)
         pre_monitor = workflow.split("- name: Monitor existing paper positions with 30-second gaps", 1)[1].split("\n      - name:", 1)[0]
         self.assertIn("for check in 1; do", pre_monitor)
+
     def test_cycle_summary_reports_the_isolated_paper_account(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         summary = workflow.split("- name: Write cycle summary", 1)[1]
         self.assertIn('Path("paper_account/state.json")', summary)
         self.assertNotIn('Path("state.json").read_text(encoding="utf-8")', summary)
+
     def test_pull_request_runs_cannot_block_the_main_paper_cycle(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         self.assertIn(
