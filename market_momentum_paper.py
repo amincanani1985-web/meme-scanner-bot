@@ -895,6 +895,7 @@ def main() -> None:
     parser.add_argument("--max-positions", type=int, default=3)
     parser.add_argument("--position-size-usd", type=float, default=None)
     parser.add_argument("--profile", choices=("strict", "exploratory"), default="strict")
+    parser.add_argument("--quote-aware", action="store_true", help="Use keyless Jupiter quote-only round trips; never estimate slippage.")
     parser.add_argument("--state-path", default="paper_account/market_momentum_paper_state.json")
     parser.add_argument("--output", default="paper_account/market_momentum_paper_report.json")
     args = parser.parse_args()
@@ -902,7 +903,8 @@ def main() -> None:
     position_size = args.position_size_usd
     if position_size is None:
         position_size = 2.0 if args.profile == "exploratory" else 5.0
-    result = run_live_probe(
+    runner = run_quote_aware_probe if args.quote_aware else run_live_probe
+    result = runner(
         duration_seconds=args.duration_seconds,
         poll_seconds=args.poll_seconds,
         max_positions=args.max_positions,
