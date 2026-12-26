@@ -202,6 +202,8 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertEqual(parsed["out_amount"], 500000)
         self.assertEqual(parsed["min_out_amount"], 490000)
         self.assertEqual(parsed["price_impact_pct"], -0.7)
+        self.assertEqual(parsed["signature_fee_lamports"], 5000)
+        self.assertEqual(parsed["prioritization_fee_lamports"], 0)
         with self.assertRaises(ValueError):
             parse_jupiter_quote({**payload, "transaction": "base64-tx"}, "USDC", "TOKEN", 2000000)
         with self.assertRaises(ValueError):
@@ -232,6 +234,8 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertAlmostEqual(result["expected_exit_usd"], 2.1)
         self.assertAlmostEqual(result["minimum_exit_usd"], 2.079)
         self.assertAlmostEqual(result["minimum_net_pnl_usd"], 0.078)
+        self.assertEqual(result["network_fee_lamports"], 10_000)
+        self.assertAlmostEqual(result["network_fee_usd"], 0.001)
         with self.assertRaises(ValueError):
             calculate_quote_pnl(entry, {**exit_quote, "in_amount": 500_000})
 
