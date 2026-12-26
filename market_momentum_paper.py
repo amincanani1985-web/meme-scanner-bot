@@ -82,6 +82,8 @@ def _utc(ts: float | None = None) -> str:
 JUPITER_ORDER_API = "https://api.jup.ag/swap/v2/order"
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 USDC_DECIMALS = 6
+MAX_ENTRY_PRICE_IMPACT_PCT = 1.5
+MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 2.5
 
 
 def parse_jupiter_quote(
@@ -134,6 +136,8 @@ class JupiterQuoteClient:
         self.clock = clock
         self.min_interval = max(2.0, float(min_interval))
         self.last_request_at: float | None = None
+        self.request_count = 0
+        self.success_count = 0
 
     def quote(self, input_mint: str, output_mint: str, amount: int) -> dict[str, Any]:
         amount = int(amount)
@@ -156,8 +160,11 @@ class JupiterQuoteClient:
             timeout=15,
             headers={"User-Agent": "market-momentum-paper-pilot/2.0"},
         )
+        self.request_count += 1
         response.raise_for_status()
-        return parse_jupiter_quote(response.json(), input_mint, output_mint, amount)
+        quote = parse_jupiter_quote(response.json(), input_mint, output_mint, amount)
+        self.success_count += 1
+        return quote
 
 
 def calculate_quote_pnl(
@@ -212,11 +219,24 @@ def open_quote_paper_position(
     if (_number(account.get("cash"), 0.0) or 0.0) < size:
         raise ValueError("insufficient_paper_cash")
     entry_quote = quote_client.quote(USDC_MINT, mint, amount)
+    entry_impact = _number(entry_quote.get("price_impact_pct"))
+    if entry_impact is None or abs(entry_impact) > MAX_ENTRY_PRICE_IMPACT_PCT:
+        raise ValueError(f"entry_price_impact_exceeded:{entry_impact}")
+    preflight_exit_quote = quote_client.quote(
+        mint, USDC_MINT, int(entry_quote["min_out_amount"])
+    )
+    preflight_pnl = calculate_quote_pnl(entry_quote, preflight_exit_quote)
+    if preflight_pnl["minimum_net_pnl_pct"] < -MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT:
+        raise ValueError(
+            f"round_trip_cost_exceeded:{preflight_pnl['minimum_net_pnl_pct']}"
+        )
     position = {
         "mint": mint,
         "symbol": candidate.get("symbol") or mint[:8],
         "entry_time": now,
         "entry_quote": entry_quote,
+        "preflight_exit_quote": preflight_exit_quote,
+        "preflight_round_trip": preflight_pnl,
         "token_amount_raw": entry_quote["min_out_amount"],
         "cost_basis_usd": size,
         "score": candidate.get("score"),
@@ -298,6 +318,7 @@ def run_quote_aware_probe(
     )
     opened = []
     quote_errors = []
+    candidate_rejections = []
     for candidate in candidates:
         try:
             opened.append(open_quote_paper_position(
@@ -305,7 +326,11 @@ def run_quote_aware_probe(
                 position_size_usd=position_size_usd,
             ))
         except Exception as exc:
-            quote_errors.append({"mint": candidate.get("mint"), "stage": "entry", "error": str(exc)[:180]})
+            item = {"mint": candidate.get("mint"), "stage": "entry", "reason": str(exc)[:180]}
+            if str(exc).startswith(("entry_price_impact_exceeded", "round_trip_cost_exceeded")):
+                candidate_rejections.append(item)
+            else:
+                quote_errors.append(item)
 
     observations = 0
     while account["positions"] and time.time() < deadline:
@@ -356,12 +381,19 @@ def run_quote_aware_probe(
     closed = account["closed_trades"]
     report = {
         "profile": profile,
-        "entry_config": cfg,
+        "entry_config": {k: v for k, v in cfg.items() if k not in {"entry_slippage_bps", "exit_slippage_bps", "fee_reserve_pct"}},
+        "quote_cost_limits": {
+            "max_entry_price_impact_pct": MAX_ENTRY_PRICE_IMPACT_PCT,
+            "max_immediate_round_trip_loss_pct": MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT,
+        },
         "status": "completed" if collection.get("pairs_received", 0) else "no_market_data",
         "generated_at": _utc(),
         "duration_seconds": round(time.time() - started, 2),
         "data_sources": ["public DexScreener API", "Jupiter Swap API v2 quote-only /order"],
         "api_key_used": False,
+        "api_keyless_quotes_confirmed": quote_client.success_count > 0,
+        "quote_requests": quote_client.request_count,
+        "successful_quotes": quote_client.success_count,
         "wallet_or_transaction_used": False,
         "research_only": True,
         "live_trading_authorized": False,
@@ -372,9 +404,13 @@ def run_quote_aware_probe(
         "open_positions": list(account["positions"].values()),
         "observations": observations,
         "quote_errors": quote_errors,
+        "candidate_rejections": candidate_rejections,
         "initial_equity_usd": account["initial_equity"],
-        "ending_equity_usd": account["equity"],
-        "net_pnl_usd": round(account["equity"] - account["initial_equity"], 8),
+        "ending_equity_usd": account["equity"] if not account["positions"] else None,
+        "equity_at_cost_basis_usd": account["equity"],
+        "pnl_status": "fully_realized" if not account["positions"] else "open_positions_unrealized_unknown",
+        "net_pnl_usd": round(sum(float(t["net_pnl_usd"]) for t in closed), 8) if not account["positions"] else None,
+        "realized_net_pnl_usd": round(sum(float(t["net_pnl_usd"]) for t in closed), 8),
         "closed_trade_count": len(closed),
         "win_count": sum(1 for trade in closed if trade["net_pnl_usd"] > 0),
         "loss_count": sum(1 for trade in closed if trade["net_pnl_usd"] < 0),
