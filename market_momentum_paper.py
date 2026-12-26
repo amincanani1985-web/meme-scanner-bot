@@ -392,25 +392,35 @@ def discover_mints(session: Any, limit: int = 90) -> tuple[list[str], dict[str, 
         if len(mints) >= limit:
             break
 
+    search_batches: list[list[str]] = []
     search_status = []
     for term in SEARCH_TERMS:
-        if len(mints) >= limit:
-            break
         try:
             payload = _request_json(session, "/latest/dex/search", {"q": term})
             pairs = payload.get("pairs") if isinstance(payload, dict) else []
-            before = len(mints)
+            found = []
             for pair in pairs if isinstance(pairs, list) else []:
                 if not isinstance(pair, dict) or pair.get("chainId") != "solana":
                     continue
                 address = (pair.get("baseToken") or {}).get("address")
-                if isinstance(address, str) and address and address not in mints:
-                    mints.append(address)
-                    if len(mints) >= limit:
-                        break
-            search_status.append({"term": term, "status": "ok", "new_mints": len(mints) - before})
+                if isinstance(address, str) and address and address not in found:
+                    found.append(address)
+            # Cap each search so the first popular query cannot crowd out every
+            # other narrative. All configured terms are queried before selection.
+            search_batches.append(found[:5])
+            search_status.append({"term": term, "status": "ok", "available_mints": len(found)})
         except Exception as exc:
+            search_batches.append([])
             search_status.append({"term": term, "status": "error", "error": str(exc)[:180]})
+
+    for index in range(max((len(batch) for batch in search_batches), default=0)):
+        for batch in search_batches:
+            if index < len(batch) and batch[index] not in mints:
+                mints.append(batch[index])
+                if len(mints) >= limit:
+                    break
+        if len(mints) >= limit:
+            break
     return mints[:limit], {"feeds": feed_status, "search": search_status}
 
 def fetch_pairs(session: Any, mints: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
