@@ -18,6 +18,7 @@ on:
       - "whale_research.py"
       - "whale_behavior_lab.py"
       - "market_data_connectors.py"
+      - "market_momentum_paper.py"
       - "whale_follow_backtest.py"
       - "whale_shadow_capture.py"
       - "dashboard/index.html"
@@ -40,6 +41,7 @@ on:
       - "whale_research.py"
       - "whale_behavior_lab.py"
       - "market_data_connectors.py"
+      - "market_momentum_paper.py"
       - "whale_follow_backtest.py"
       - "whale_shadow_capture.py"
       - "dashboard/index.html"
@@ -95,7 +97,7 @@ jobs:
         run: pip install requests
 
       - name: Validate Python syntax
-        run: python -m py_compile memeswap_research.py tests/test_memeswap_research.py meme_scanner_cycle.py paper_worker.py tests/test_paper_worker.py whale_copy_paper.py paper_scenario_lab.py paper_position_monitor.py whale_monitor.py learn_agent.py strategy_backtest.py shadow_path_backtest.py scanner_simulator.py tests/test_scanner_simulator.py tests/test_scanner_logic.py tests/test_adaptive.py tests/test_whale_monitor.py tests/test_paper_position_monitor.py tests/test_workflow_safety.py tests/test_whale_copy_paper.py tests/test_shadow_path_backtest.py shadow_learning.py tests/test_shadow_learning.py whale_research.py tests/test_whale_research.py whale_behavior_lab.py tests/test_whale_behavior_lab.py market_data_connectors.py tests/test_market_data_connectors.py whale_follow_backtest.py tests/test_whale_follow_backtest.py whale_shadow_capture.py tests/test_whale_shadow_capture.py
+        run: python -m py_compile memeswap_research.py tests/test_memeswap_research.py meme_scanner_cycle.py paper_worker.py tests/test_paper_worker.py whale_copy_paper.py paper_scenario_lab.py paper_position_monitor.py whale_monitor.py learn_agent.py strategy_backtest.py shadow_path_backtest.py scanner_simulator.py tests/test_scanner_simulator.py tests/test_scanner_logic.py tests/test_adaptive.py tests/test_whale_monitor.py tests/test_paper_position_monitor.py tests/test_workflow_safety.py tests/test_whale_copy_paper.py tests/test_shadow_path_backtest.py shadow_learning.py tests/test_shadow_learning.py whale_research.py tests/test_whale_research.py whale_behavior_lab.py tests/test_whale_behavior_lab.py market_data_connectors.py market_momentum_paper.py tests/test_market_data_connectors.py whale_follow_backtest.py tests/test_whale_follow_backtest.py whale_shadow_capture.py tests/test_whale_shadow_capture.py
 
       - name: Monitor existing paper positions with 30-second gaps
         if: github.event_name != 'pull_request'
@@ -632,3 +634,63 @@ jobs:
       - name: Deploy latest dashboard artifact
         id: deployment
         uses: actions/deploy-pages@v5
+
+  market-paper-probe:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install public-data client
+        run: pip install requests
+
+      - name: Verify isolated paper engine
+        run: python -m unittest discover -s tests -p 'test_market_momentum_paper.py' -v
+
+      - name: Run Jupiter organic-discovery quote-aware paper batch
+        run: |
+          set -euo pipefail
+          python market_momentum_paper.py \
+            --duration-seconds 180 \
+            --poll-seconds 20 \
+            --max-positions 3 \
+            --profile exploratory \
+            --position-size-usd 2 \
+            --quote-aware \
+            --state-path /tmp/market-momentum-paper-state.json \
+            --output /tmp/market-momentum-paper-report.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/market-momentum-paper-report.json").read_text(encoding="utf-8"))
+          print("## Independent market-momentum paper probe")
+          print(f"- Profile: {report.get('profile', 'strict')}")
+          print(f"- Status: {report.get('status')}")
+          print(f"- Data: {report.get('data_sources', report.get('data_source'))}")
+          print(f"- Wallet or transaction used: {report.get('wallet_or_transaction_used', False)}")
+          print(f"- Discovered mints / pairs / qualified candidates: {report.get('collection', {}).get('discovered_mints', 0)} / {report.get('collection', {}).get('pairs_received', 0)} / {len(report.get('qualified_candidates', []))}")
+          print(f"- Opened / closed / still open: {len(report.get('opened_positions', []))} / {report.get('closed_trade_count', 0)} / {len(report.get('open_positions', []))}")
+          print(f"- Wins / losses: {report.get('win_count', 0)} / {report.get('loss_count', 0)}")
+          print(f"- Conservative net paper PnL (Jupiter minimum-output thresholds): ${report.get('net_pnl_usd', 0):+.6f}")
+          print(f"- Quote failures / candidate rejections: {len(report.get('quote_errors', []))} / {len(report.get('candidate_rejections', []))}")
+          print("- This is a short exploratory sample, not a validated strategy or a live trade.")
+          PY
+
+      - name: Upload paper ledger and market report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-momentum-paper-probe
+          path: |
+            /tmp/market-momentum-paper-state.json
+            /tmp/market-momentum-paper-report.json
+          if-no-files-found: warn
