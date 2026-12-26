@@ -93,7 +93,7 @@ class WorkflowSafetyTests(unittest.TestCase):
         scan = workflow.index("- name: Run one discovery and entry cycle")
         post_entry = workflow.index("- name: Monitor newly opened paper positions immediately")
         refresh = workflow.index("- name: Refresh learning reports after the latest outcomes")
-        self.assertLess(initial, workflow.index("- name: Run scanner tests 10 times"))
+        self.assertLess(initial, scan)
         self.assertLess(initial, scan)
         self.assertLess(scan, post_entry)
         self.assertLess(post_entry, refresh)
@@ -195,16 +195,16 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn('"live_trading_authorized": False', source)
         self.assertIn('"copy_policy_changed": False', source)
 
-    def test_scheduled_cycles_skip_duplicate_ci_and_scenario_work(self):
+    def test_repeated_scanner_suite_runs_only_in_canonical_ci(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
-        tests = workflow.split("- name: Run scanner tests 10 times", 1)[1].split("\n      - name:", 1)[0]
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertNotIn("- name: Run scanner tests 10 times", workflow)
+        self.assertIn("- name: Run canonical test suite 10 times", ci)
         scenario = workflow.split("- name: Run isolated paper scenario lab", 1)[1].split("\n      - name:", 1)[0]
-        expected = "if: github.event_name == 'pull_request' || github.event_name == 'push'"
-        self.assertIn(expected, tests)
-        self.assertIn(expected, scenario)
+        self.assertIn("if: github.event_name == 'pull_request'", scenario)
+        self.assertNotIn("github.event_name == 'push'", scenario)
         pre_monitor = workflow.split("- name: Monitor existing paper positions with 30-second gaps", 1)[1].split("\n      - name:", 1)[0]
         self.assertIn("for check in 1; do", pre_monitor)
-
     def test_cycle_summary_reports_the_isolated_paper_account(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         summary = workflow.split("- name: Write cycle summary", 1)[1]
