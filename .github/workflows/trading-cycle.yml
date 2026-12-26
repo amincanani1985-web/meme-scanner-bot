@@ -95,20 +95,21 @@ jobs:
         run: pip install requests
 
       - name: Validate Python syntax
-        run: python -m py_compile memeswap_research.py tests/test_memeswap_research.py meme_scanner_cycle.py paper_worker.py tests/test_paper_worker.py whale_copy_paper.py paper_scenario_lab.py paper_position_monitor.py whale_monitor.py learn_agent.py strategy_backtest.py shadow_path_backtest.py scanner_simulator.py tests/test_scanner_simulator.py tests/test_scanner_logic.py tests/test_adaptive.py tests/test_whale_monitor.py tests/test_paper_position_monitor.py tests/test_workflow_safety.py tests/test_whale_copy_paper.py tests/test_shadow_path_backtest.py shadow_learning.py tests/test_shadow_learning.py whale_research.py tests/test_whale_research.py whale_behavior_lab.py tests/test_whale_behavior_lab.py market_data_connectors.py tests/test_market_data_connectors.py whale_follow_backtest.py tests/test_whale_follow_backtest.py whale_shadow_capture.py tests/test_whale_shadow_capture.py
+        run: python -m py_compile memeswap_research.py tests/test_memeswap_research.py meme_scanner_cycle.py paper_worker.py paper_freshness.py tests/test_paper_freshness.py tests/test_paper_worker.py whale_copy_paper.py paper_scenario_lab.py paper_position_monitor.py whale_monitor.py learn_agent.py strategy_backtest.py shadow_path_backtest.py scanner_simulator.py tests/test_scanner_simulator.py tests/test_scanner_logic.py tests/test_adaptive.py tests/test_whale_monitor.py tests/test_paper_position_monitor.py tests/test_workflow_safety.py tests/test_whale_copy_paper.py tests/test_shadow_path_backtest.py shadow_learning.py tests/test_shadow_learning.py whale_research.py tests/test_whale_research.py whale_behavior_lab.py tests/test_whale_behavior_lab.py market_data_connectors.py tests/test_market_data_connectors.py whale_follow_backtest.py tests/test_whale_follow_backtest.py whale_shadow_capture.py tests/test_whale_shadow_capture.py
 
       - name: Monitor existing paper positions with 30-second gaps
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
-          for check in 1 2; do
+          for check in 1; do
             sleep 30
             echo "Monitor-only check $check/2"
             python paper_position_monitor.py
           done
 
       - name: Run scanner tests 10 times
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
@@ -119,6 +120,7 @@ jobs:
           done
 
       - name: Run isolated paper scenario lab
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
@@ -497,6 +499,10 @@ jobs:
               print("- **NOT VALIDATED:** no exit rule has passed the complete net-profitable holdout gates.")
           PY
 
+      - name: Record isolated paper data freshness
+        if: github.event_name != 'pull_request'
+        run: python paper_freshness.py --state paper_account/state.json --trades paper_account/trades_log.csv --shadow-observations paper_account/shadow_observations.csv --shadow-paths paper_account/shadow_price_paths.jsonl
+
       - name: Commit updated state
         if: github.event_name != 'pull_request'
         shell: bash
@@ -577,28 +583,37 @@ jobs:
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           from pathlib import Path
-          state = json.loads(Path("state.json").read_text(encoding="utf-8"))
+          state = json.loads(Path("paper_account/state.json").read_text(encoding="utf-8"))
           risk = state.get("risk_control", {})
-          print("## Paper-trading cycle")
-          print(f"- Last cycle: {state.get('last_run', 'unknown')}")
-          print(f"- Scans: {state.get('scan_count', 0)}")
-          print(f"- Closed trades: {state.get('trade_count', 0)}/200")
-          print(f"- Paper equity: ${float(state.get('equity', 0)):.2f}")
-          print(f"- Risk guard: {risk.get('status', 'unknown')} ({risk.get('drawdown_pct', 'n/a')}% peak drawdown)")
           strategy = state.get("strategy", {})
+          freshness = state.get("data_freshness", {})
+          print("## Isolated paper-trading cycle")
+          print(f"- Last paper cycle: {state.get('last_run', 'unknown')}")
+          print(f"- Paper scans / closed trades: {state.get('scan_count', 0)} / {state.get('trade_count', 0)}/200")
+          print(f"- Paper equity: ${float(state.get('equity', 0)):.2f}")
+          print(f"- Risk guard: {risk.get('status', 'unknown')} ({risk.get('drawdown_pct', 'n/a')}% drawdown)")
           validation = strategy.get("validation_status", "insufficient_history")
           print(f"- Strategy validation: {validation} ({strategy.get('history_rows', 0)}/{strategy.get('required_rows', 30)} scored observations)")
+          print(f"- Last closed paper trade: {freshness.get('last_paper_trade_at') or 'none'}")
+          print(f"- Last shadow outcome: {freshness.get('last_shadow_observation_at') or 'none'}")
+          print(f"- Last sampled quote path: {freshness.get('last_shadow_path_at') or 'none'}")
+          print(f"- Last paper scan diagnostics: {freshness.get('last_paper_scan_at') or 'none'}")
+          print(f"- Data rows: trades={freshness.get('paper_trade_count', 0)}, shadow={freshness.get('shadow_observation_count', 0)}, quote paths={freshness.get('shadow_path_count', 0)}")
+          print(f"- Entry lock: {freshness.get('entry_lock_reason') or 'none'}")
           if validation != "validated":
-              print("- Strategy profitability is not validated; no threshold change is approved by the current evidence.")
+              print("- Strategy profitability is not validated; paper entries remain locked. Shadow research does not authorize entries.")
           learning = state.get("learning", {})
           print(f"- Ledger reconciliation: {learning.get('trades', 0)} trades, {learning.get('wins', 0)} wins; {learning.get('unbucketed_trades', 0)} trades lack recoverable score-bucket data.")
+          path_report_path = Path("/tmp/shadow-path-backtest-report.json")
+          if path_report_path.exists():
+              path_report = json.loads(path_report_path.read_text(encoding="utf-8"))
+              gaps = path_report.get("observed_sample_gaps", {})
+              print(f"- Quote-path quality: {path_report.get('usable_paths', 0)} usable / {path_report.get('paths_received', 0)} received; train/holdout={path_report.get('train_rows', 0)}/{path_report.get('validation_rows', 0)}")
+              print(f"- Observed quote gaps: median={gaps.get('median_seconds')}, max={gaps.get('maximum_seconds')}, over 120s={gaps.get('over_120_seconds', 0)}")
+              print(f"- Path rejection reasons: {path_report.get('path_rejection_reasons', {})}")
           if risk.get("status") == "halted":
               print("- New account entries are blocked by the drawdown circuit breaker.")
-              shadow = state.get("shadow_scan_diagnostics", {})
-              print(f"- Shadow scan: {shadow.get('candidate_count', 0)} candidates; {shadow.get('filter_passed', 0)} passed market filters; {shadow.get('shadow_opened', 0)} virtual positions open.")
-              print(f"- Shadow filter rejections: {shadow.get('rejections', {})}")
           PY
-
       - name: Configure GitHub Pages for the fresh dashboard data
         if: success() && github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
