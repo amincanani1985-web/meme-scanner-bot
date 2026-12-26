@@ -159,6 +159,33 @@ jobs:
               print("- Sample gates passed for at least one threshold. This is not a guarantee of profitability.")
           PY
 
+      - name: Smoke-test isolated paper walk-forward and adaptive learning (read-only)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          before=$(sha256sum paper_account/state.json | cut -d' ' -f1)
+          python strategy_backtest.py --observations paper_account/strategy_observations.csv > /tmp/paper-walk-forward-smoke.json
+          python learn_agent.py --state paper_account/state.json --observations paper_account/strategy_observations.csv > /tmp/paper-adaptive-dry-run.json
+          python shadow_learning.py --observations paper_account/shadow_observations.csv > /tmp/paper-shadow-learning-smoke.json
+          python shadow_path_backtest.py --paths paper_account/shadow_price_paths.jsonl > /tmp/paper-shadow-path-smoke.json
+          after=$(sha256sum paper_account/state.json | cut -d' ' -f1)
+          test "$before" = "$after"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          strategy = json.loads(Path("/tmp/paper-walk-forward-smoke.json").read_text(encoding="utf-8"))
+          adaptive = json.loads(Path("/tmp/paper-adaptive-dry-run.json").read_text(encoding="utf-8"))
+          shadow = json.loads(Path("/tmp/paper-shadow-learning-smoke.json").read_text(encoding="utf-8"))
+          paths = json.loads(Path("/tmp/paper-shadow-path-smoke.json").read_text(encoding="utf-8"))
+          print("## Isolated paper research smoke tests (read-only)")
+          print(f"- Paper walk-forward: {strategy.get('status', 'unknown')}; observations={strategy.get('rows', 0)}; holdout={strategy.get('validation_rows', 0)}")
+          print(f"- Adaptive learning dry-run: {adaptive.get('strategy', {}).get('validation_status', 'unknown')}; observations={adaptive.get('observations', 0)}; applied={adaptive.get('applied', False)}")
+          print(f"- Shadow learning: {shadow.get('status', 'unknown')}; labels={shadow.get('rows', 0)}; holdout={shadow.get('validation_rows', 0)}")
+          print(f"- Quote-path replay: {paths.get('status', 'unknown')}; usable={paths.get('usable_paths', 0)}/{paths.get('paths_received', 0)}; train/holdout={paths.get('train_rows', 0)}/{paths.get('validation_rows', 0)}")
+          print("- Paper state hash unchanged; no strategy parameters or account state were modified by this smoke test.")
+          print("- This is a research-only validation; no real orders are authorized.")
+          PY
       - name: Evaluate shadow outcomes on chronological holdout
         run: |
           set -euo pipefail
