@@ -24,7 +24,9 @@ DISCOVERY_FEEDS = (
 )
 SEARCH_TERMS = (
     "2027", "Pyon", "ZOGE", "Imagine", "USELESS", "TAPP",
-    "BONK", "WIF", "POPCAT", "PONKE",
+    "BONK", "WIF", "POPCAT", "PONKE", "PUMP", "PEPE", "DOG",
+    "CAT", "AI", "TRUMP", "GOAT", "FROG", "INU", "MOON",
+    "DEGEN", "CHAD", "BASED", "ELON", "JUP", "RAY",
 )
 DEFAULT_CONFIG = {
     "min_liquidity_usd": 15000.0,
@@ -312,14 +314,17 @@ def run_quote_aware_probe(
     started = time.time()
     deadline = started + max(0.0, float(duration_seconds))
     account = new_account()
-    pairs, collection = collect_market_pairs(session)
+    pairs, collection = collect_market_pairs(session, limit=150)
+    candidate_screen_limit = max(10, int(max_positions) * 4)
     candidates = select_candidates(
-        pairs, now_ms=int(started * 1000), max_candidates=max_positions, config=cfg
+        pairs, now_ms=int(started * 1000), max_candidates=candidate_screen_limit, config=cfg
     )
     opened = []
     quote_errors = []
     candidate_rejections = []
     for candidate in candidates:
+        if len(opened) >= max(0, int(max_positions)):
+            break
         try:
             opened.append(open_quote_paper_position(
                 account, candidate, quote_client, now=started,
@@ -399,6 +404,7 @@ def run_quote_aware_probe(
         "live_trading_authorized": False,
         "collection": collection,
         "qualified_candidates": candidates,
+        "candidate_screen_limit": candidate_screen_limit,
         "opened_positions": opened,
         "closed_trades": closed,
         "open_positions": list(account["positions"].values()),
