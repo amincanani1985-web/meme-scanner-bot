@@ -97,11 +97,11 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertLess(initial, scan)
         self.assertLess(scan, post_entry)
         self.assertLess(post_entry, refresh)
-        # Shift monitoring time from before candidate discovery to the fresh
-        # positions opened by that discovery. This keeps the total polling
-        # budget nearly constant but reduces the first unobserved entry gap.
-        self.assertIn("for check in 1 2; do", workflow)
-        self.assertIn('Monitor-only check $check/2', workflow)
+        # Keep one pre-scan observation for existing positions and reserve the
+        # four-minute post-entry window for fresh positions, trimming 30 seconds
+        # from the fixed cycle without relaxing quote-path quality requirements.
+        self.assertIn("for check in 1; do", workflow)
+        self.assertIn('Monitor-only check $check/1', workflow)
         self.assertIn("for check in 1 2 3 4 5 6 7 8; do", workflow)
         self.assertIn('Immediate post-entry check $check/8', workflow)
         self.assertNotIn("for check in 1 2 3 4 5 6; do", workflow)
