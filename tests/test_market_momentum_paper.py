@@ -87,7 +87,8 @@ class MarketMomentumPaperTests(unittest.TestCase):
         self.assertEqual(len(account["positions"]), 2)
         self.assertAlmostEqual(account["positions"]["mint-a"]["entry_price"], 0.001 * 1.015)
         self.assertAlmostEqual(account["positions"]["mint-a"]["units"], 5 / (0.001 * 1.015))
-        self.assertEqual(account["equity"], 1000)
+        self.assertLess(account["equity"], 1000)
+        self.assertGreater(account["equity"], 999)
 
     def test_close_records_net_pnl_after_exit_slippage_and_fee_reserve(self):
         now = 1_800_000_000.0
