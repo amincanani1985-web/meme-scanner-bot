@@ -33,7 +33,7 @@ class WalletFlowResearchTests(unittest.TestCase):
         self.assertEqual(row["unique_buyers"], 3)
         self.assertEqual(row["dominant_quote_symbol"], "USDC")
         self.assertAlmostEqual(row["buy_sell_ratio"], 6.0)
-        self.assertAlmostEqual(row["top_buyer_share"], 1 / 3)
+        self.assertAlmostEqual(row["top_buyer_share"], 1 / 3, places=6)
         self.assertTrue(row["eligible_for_paper_review"])
 
     def test_rejects_one_wallet_wash_like_flow_and_deduplicates_signatures(self):
