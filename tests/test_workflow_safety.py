@@ -93,15 +93,14 @@ class WorkflowSafetyTests(unittest.TestCase):
         scan = workflow.index("- name: Run one discovery and entry cycle")
         post_entry = workflow.index("- name: Monitor newly opened paper positions immediately")
         refresh = workflow.index("- name: Refresh learning reports after the latest outcomes")
-        self.assertLess(initial, workflow.index("- name: Run scanner tests 10 times"))
         self.assertLess(initial, scan)
         self.assertLess(scan, post_entry)
         self.assertLess(post_entry, refresh)
-        # Shift monitoring time from before candidate discovery to the fresh
-        # positions opened by that discovery. This keeps the total polling
-        # budget nearly constant but reduces the first unobserved entry gap.
-        self.assertIn("for check in 1 2; do", workflow)
-        self.assertIn('Monitor-only check $check/2', workflow)
+        # Keep one pre-scan observation for existing positions and reserve the
+        # four-minute post-entry window for fresh positions, trimming 30 seconds
+        # from the fixed cycle without relaxing quote-path quality requirements.
+        self.assertIn("for check in 1; do", workflow)
+        self.assertIn('Monitor-only check $check/1', workflow)
         self.assertIn("for check in 1 2 3 4 5 6 7 8; do", workflow)
         self.assertIn('Immediate post-entry check $check/8', workflow)
         self.assertNotIn("for check in 1 2 3 4 5 6; do", workflow)
@@ -194,6 +193,32 @@ class WorkflowSafetyTests(unittest.TestCase):
         source = (ROOT / "whale_behavior_lab.py").read_text(encoding="utf-8")
         self.assertIn('"live_trading_authorized": False', source)
         self.assertIn('"copy_policy_changed": False', source)
+
+    def test_repeated_scanner_suite_runs_only_in_canonical_ci(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertNotIn("- name: Run scanner tests 10 times", workflow)
+        self.assertIn("- name: Run canonical test suite 10 times", ci)
+        scenario = workflow.split("- name: Run isolated paper scenario lab", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("if: github.event_name == 'pull_request'", scenario)
+        self.assertNotIn("github.event_name == 'push'", scenario)
+        pre_monitor = workflow.split("- name: Monitor existing paper positions with 30-second gaps", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("for check in 1; do", pre_monitor)
+
+    def test_pr_smoke_tests_isolated_walk_forward_and_adaptive_learning_read_only(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        smoke = workflow.split("- name: Smoke-test isolated paper walk-forward and adaptive learning", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("strategy_backtest.py --observations paper_account/strategy_observations.csv", smoke)
+        self.assertIn("learn_agent.py --state paper_account/state.json --observations paper_account/strategy_observations.csv", smoke)
+        self.assertIn("shadow_learning.py --observations paper_account/shadow_observations.csv", smoke)
+        self.assertIn("shadow_path_backtest.py --paths paper_account/shadow_price_paths.jsonl", smoke)
+        self.assertIn('test "$before" = "$after"', smoke)
+        self.assertNotIn("--apply", smoke)
+    def test_cycle_summary_reports_the_isolated_paper_account(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        summary = workflow.split("- name: Write cycle summary", 1)[1]
+        self.assertIn('Path("paper_account/state.json")', summary)
+        self.assertNotIn('Path("state.json").read_text(encoding="utf-8")', summary)
 
     def test_pull_request_runs_cannot_block_the_main_paper_cycle(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
