@@ -293,9 +293,6 @@ class JupiterQuotePaperTests(unittest.TestCase):
                     "signature_fee_lamports": 5000,
                     "prioritization_fee_lamports": 0,
                     "rent_fee_lamports": 0,
-                    "signature_fee_lamports": 5000,
-                    "prioritization_fee_lamports": 0,
-                    "rent_fee_lamports": 0,
                 }
         account = new_account()
         with self.assertRaisesRegex(ValueError, "entry_price_impact_exceeded"):
@@ -328,6 +325,9 @@ class JupiterQuotePaperTests(unittest.TestCase):
                     "in_amount": 490_000, "out_amount": 1_940_000,
                     "min_out_amount": 1_940_000, "price_impact_pct": -0.6,
                     "fee_bps": 10,
+                    "signature_fee_lamports": 5000,
+                    "prioritization_fee_lamports": 0,
+                    "rent_fee_lamports": 0,
                 }
         account = new_account()
         client = Quotes()
@@ -354,12 +354,18 @@ class JupiterQuotePaperTests(unittest.TestCase):
                         "in_amount": 2_000_000, "out_amount": 500_000,
                         "min_out_amount": 490_000, "price_impact_pct": -0.5,
                         "fee_bps": 10,
+                    "signature_fee_lamports": 5000,
+                    "prioritization_fee_lamports": 0,
+                    "rent_fee_lamports": 0,
                     }
                 return {
                     "input_mint": "TOKEN", "output_mint": USDC_MINT,
                     "in_amount": 490_000, "out_amount": 1_995_000,
                     "min_out_amount": 1_995_000, "price_impact_pct": -0.6,
                     "fee_bps": 10,
+                    "signature_fee_lamports": 5000,
+                    "prioritization_fee_lamports": 0,
+                    "rent_fee_lamports": 0,
                 }
         account = new_account()
         client = Quotes()
@@ -475,12 +481,18 @@ class JupiterQuotePaperTests(unittest.TestCase):
                         "in_amount": 2_000_000, "out_amount": 500_000,
                         "min_out_amount": 490_000, "price_impact_pct": -0.5,
                         "fee_bps": 10,
+                    "signature_fee_lamports": 5000,
+                    "prioritization_fee_lamports": 0,
+                    "rent_fee_lamports": 0,
                     }
                 return {
                     "input_mint": "TOKEN", "output_mint": USDC_MINT,
                     "in_amount": 490_000, "out_amount": 1_982_000,
                     "min_out_amount": 1_982_000, "price_impact_pct": -0.6,
                     "fee_bps": 10,
+                    "signature_fee_lamports": 5000,
+                    "prioritization_fee_lamports": 0,
+                    "rent_fee_lamports": 0,
                 }
         account = new_account()
         with self.assertRaisesRegex(ValueError, "round_trip_cost_exceeded"):
