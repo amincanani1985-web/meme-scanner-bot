@@ -193,6 +193,9 @@ class JupiterQuotePaperTests(unittest.TestCase):
             "otherAmountThreshold": "490000",
             "priceImpact": -0.7,
             "feeBps": 8,
+            "signatureFeeLamports": 5000,
+            "prioritizationFeeLamports": 0,
+            "rentFeeLamports": 0,
             "transaction": None,
         }
         parsed = parse_jupiter_quote(payload, "USDC", "TOKEN", 2000000)
@@ -211,18 +214,24 @@ class JupiterQuotePaperTests(unittest.TestCase):
             "in_amount": 2_000_000, "out_amount": 500_000,
             "min_out_amount": 490_000, "price_impact_pct": -0.2,
             "fee_bps": 8,
+            "signature_fee_lamports": 5000,
+            "prioritization_fee_lamports": 0,
+            "rent_fee_lamports": 0,
         }
         exit_quote = {
             "input_mint": "TOKEN", "output_mint": USDC_MINT,
             "in_amount": 490_000, "out_amount": 2_100_000,
             "min_out_amount": 2_079_000, "price_impact_pct": -0.3,
             "fee_bps": 8,
+            "signature_fee_lamports": 5000,
+            "prioritization_fee_lamports": 0,
+            "rent_fee_lamports": 0,
         }
-        result = calculate_quote_pnl(entry, exit_quote, stable_decimals=6)
+        result = calculate_quote_pnl(entry, exit_quote, stable_decimals=6, sol_price_usd=100.0)
         self.assertEqual(result["token_amount_raw"], 490_000)
         self.assertAlmostEqual(result["expected_exit_usd"], 2.1)
         self.assertAlmostEqual(result["minimum_exit_usd"], 2.079)
-        self.assertAlmostEqual(result["minimum_net_pnl_usd"], 0.079)
+        self.assertAlmostEqual(result["minimum_net_pnl_usd"], 0.078)
         with self.assertRaises(ValueError):
             calculate_quote_pnl(entry, {**exit_quote, "in_amount": 500_000})
 
@@ -237,7 +246,9 @@ class JupiterQuotePaperTests(unittest.TestCase):
                     "inputMint": "USDC", "outputMint": "TOKEN",
                     "inAmount": "2000000", "outAmount": "500000",
                     "otherAmountThreshold": "490000", "priceImpact": -0.1,
-                    "feeBps": 5, "transaction": None,
+                    "feeBps": 5, "signatureFeeLamports": 5000,
+                    "prioritizationFeeLamports": 0, "rentFeeLamports": 0,
+                    "transaction": None,
                 }
         class Session:
             def __init__(self): self.calls = []
@@ -255,6 +266,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
         client.quote("USDC", "TOKEN", 2_000_000)
         self.assertEqual(len(session.calls), 2)
         self.assertEqual(session.calls[0][1]["params"]["amount"], 2_000_000)
+        self.assertEqual(session.calls[0][1]["params"]["priorityFeeLamports"], 0)
         self.assertNotIn("taker", session.calls[0][1]["params"])
         self.assertNotIn("x-api-key", session.calls[0][1]["headers"])
         self.assertGreaterEqual(sum(sleeps), 2.0)
@@ -263,6 +275,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
     def test_quote_entry_rejects_excessive_price_impact_before_reserving_paper_cash(self):
         from market_momentum_paper import open_quote_paper_position, USDC_MINT
         class Quotes:
+            sol_price_usd = 100.0
             def __init__(self): self.calls = []
             def quote(self, input_mint, output_mint, amount):
                 self.calls.append((input_mint, output_mint, amount))
@@ -271,6 +284,9 @@ class JupiterQuotePaperTests(unittest.TestCase):
                     "in_amount": 2_000_000, "out_amount": 500_000,
                     "min_out_amount": 490_000, "price_impact_pct": -3.2,
                     "fee_bps": 10,
+                    "signature_fee_lamports": 5000,
+                    "prioritization_fee_lamports": 0,
+                    "rent_fee_lamports": 0,
                 }
         account = new_account()
         with self.assertRaisesRegex(ValueError, "entry_price_impact_exceeded"):
@@ -284,6 +300,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
     def test_quote_entry_requires_profitable_enough_immediate_round_trip_cost(self):
         from market_momentum_paper import open_quote_paper_position, USDC_MINT
         class Quotes:
+            sol_price_usd = 100.0
             def __init__(self): self.calls = 0
             def quote(self, input_mint, output_mint, amount):
                 self.calls += 1
@@ -293,6 +310,9 @@ class JupiterQuotePaperTests(unittest.TestCase):
                         "in_amount": 2_000_000, "out_amount": 500_000,
                         "min_out_amount": 490_000, "price_impact_pct": -0.5,
                         "fee_bps": 10,
+                        "signature_fee_lamports": 5000,
+                        "prioritization_fee_lamports": 0,
+                        "rent_fee_lamports": 0,
                     }
                 return {
                     "input_mint": "TOKEN", "output_mint": USDC_MINT,
@@ -315,6 +335,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
     def test_quote_entry_opens_only_after_both_entry_and_preflight_quotes_pass(self):
         from market_momentum_paper import open_quote_paper_position, USDC_MINT
         class Quotes:
+            sol_price_usd = 100.0
             def __init__(self): self.calls = 0
             def quote(self, input_mint, output_mint, amount):
                 self.calls += 1
@@ -339,7 +360,7 @@ class JupiterQuotePaperTests(unittest.TestCase):
         )
         self.assertEqual(client.calls, 2)
         self.assertEqual(position["token_amount_raw"], 490_000)
-        self.assertAlmostEqual(position["preflight_round_trip"]["minimum_net_pnl_pct"], -0.25)
+        self.assertAlmostEqual(position["preflight_round_trip"]["minimum_net_pnl_pct"], -0.30)
         self.assertEqual(account["cash"], 998.0)
         self.assertIn("TOKEN", account["positions"])
 
@@ -477,6 +498,28 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertIsNone(
             quote_exit_reason(position, {"minimum_net_pnl_pct": -3.8}, 150.0, config)
         )
+
+
+    def test_jupiter_sol_price_lookup_uses_keyless_token_search(self):
+        from market_momentum_paper import fetch_jupiter_sol_price
+        class Response:
+            def raise_for_status(self): return None
+            def json(self):
+                return [{"id": "So11111111111111111111111111111111111111112", "usdPrice": 142.5}]
+        class Session:
+            def __init__(self): self.calls = []
+            def get(self, url, **kwargs):
+                self.calls.append((url, kwargs))
+                return Response()
+        clock = [0.0]
+        session = Session()
+        price = fetch_jupiter_sol_price(
+            session, sleep=lambda seconds: clock.__setitem__(0, clock[0] + seconds),
+            clock=lambda: clock[0],
+        )
+        self.assertEqual(price, 142.5)
+        self.assertIn("/search?query=So111", session.calls[0][0])
+        self.assertNotIn("x-api-key", session.calls[0][1]["headers"])
 
 
 if __name__ == "__main__":
