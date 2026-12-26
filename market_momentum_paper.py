@@ -115,6 +115,7 @@ def parse_jupiter_quote(
         raise ValueError("quote_has_no_executable_output")
     if payload.get("transaction") is not None:
         raise ValueError("transaction_response_rejected")
+    priority_fee_raw = payload.get("prioritizationFeeLamports")
     return {
         "input_mint": input_mint,
         "output_mint": output_mint,
@@ -124,7 +125,8 @@ def parse_jupiter_quote(
         "price_impact_pct": _number(payload.get("priceImpact")),
         "fee_bps": _number(payload.get("feeBps")),
         "signature_fee_lamports": int(_number(payload.get("signatureFeeLamports"), BASE_SIGNATURE_FEE_LAMPORTS) or BASE_SIGNATURE_FEE_LAMPORTS),
-        "prioritization_fee_lamports": int(_number(payload.get("prioritizationFeeLamports"), 0) or 0),
+        "prioritization_fee_lamports": int(_number(priority_fee_raw) or 0) if priority_fee_raw is not None else None,
+        "priority_fee_known": priority_fee_raw is not None,
         "rent_fee_lamports": int(_number(payload.get("rentFeeLamports"), 0) or 0),
         "gasless": bool(payload.get("gasless", False)),
         "router": payload.get("router"),
@@ -181,12 +183,18 @@ class JupiterQuoteClient:
                 "outputMint": output_mint,
                 "amount": amount,
                 "swapMode": "ExactIn",
-                "priorityFeeLamports": 0,
             },
             timeout=15,
             headers={"User-Agent": "market-momentum-paper-pilot/2.0"},
         )
         self.request_count += 1
+        status = getattr(response, "status_code", 200)
+        if status >= 400:
+            try:
+                details = response.json()
+            except Exception:
+                details = getattr(response, "text", "")
+            raise RuntimeError(f"jupiter_order_http_{status}:{str(details)[:240]}")
         response.raise_for_status()
         quote = parse_jupiter_quote(response.json(), input_mint, output_mint, amount)
         self.success_count += 1
@@ -297,6 +305,10 @@ def calculate_quote_pnl(
     minimum_exit_usd = int(exit_quote["min_out_amount"]) / scale
     entry_signature_fee = max(BASE_SIGNATURE_FEE_LAMPORTS, int(entry_quote.get("signature_fee_lamports") or 0))
     exit_signature_fee = max(BASE_SIGNATURE_FEE_LAMPORTS, int(exit_quote.get("signature_fee_lamports") or 0))
+    entry_priority_known = bool(entry_quote.get("priority_fee_known", entry_quote.get("prioritization_fee_lamports") is not None))
+    exit_priority_known = bool(exit_quote.get("priority_fee_known", exit_quote.get("prioritization_fee_lamports") is not None))
+    if not entry_priority_known or not exit_priority_known:
+        raise ValueError("priority_fee_quote_unavailable")
     entry_priority_fee = int(entry_quote.get("prioritization_fee_lamports") or 0)
     exit_priority_fee = int(exit_quote.get("prioritization_fee_lamports") or 0)
     network_fee_lamports = entry_signature_fee + exit_signature_fee + entry_priority_fee + exit_priority_fee
@@ -311,6 +323,7 @@ def calculate_quote_pnl(
         "expected_exit_usd": round(expected_exit_usd, 8),
         "minimum_exit_usd": round(minimum_exit_usd, 8),
         "network_fee_lamports": network_fee_lamports,
+        "network_fee_complete": True,
         "network_fee_usd": round(network_fee_usd, 8),
         "rent_reserve_lamports": rent_reserve_lamports,
         "rent_reserve_usd": round(rent_reserve_usd, 8),
@@ -327,7 +340,7 @@ def calculate_quote_pnl(
         "exit_signature_fee_lamports": exit_signature_fee,
         "entry_priority_fee_lamports": entry_priority_fee,
         "exit_priority_fee_lamports": exit_priority_fee,
-        "priority_fee_policy": "explicitly_zero_requested",
+        "priority_fee_policy": "Jupiter quote-provided prioritizationFeeLamports",
         "rent_reserve_excluded_from_pnl": True,
     }
 
@@ -615,7 +628,7 @@ def run_quote_aware_probe(
         "api_key_used": False,
         "api_keyless_quotes_confirmed": quote_client.success_count > 0,
         "sol_price_usd": sol_price_usd,
-        "network_fee_model": "5000 lamports per signature per transaction; Jupiter priorityFeeLamports explicitly set to zero; refundable rent reserve reported separately",
+        "network_fee_model": "5000 lamports per signature per transaction plus Jupiter quote-provided priority fees; refundable rent reserve reported separately",
         "quote_requests": quote_client.request_count,
         "successful_quotes": quote_client.success_count,
         "wallet_or_transaction_used": False,
@@ -644,7 +657,7 @@ def run_quote_aware_probe(
             "Minimum output thresholds are used for conservative paper PnL; actual fills can differ.",
             "Network, account, token restrictions, and quote availability can prevent entry or exit.",
             "No fixed slippage or fee percentage is invented; returned route fees and price impact are recorded.",
-            "Network PnL subtracts the Solana base signature fee for entry and exit, priced with current Jupiter SOL/USD; priority fee is explicitly set to zero.",
+            "Network PnL subtracts the Solana base signature fee for entry and exit plus Jupiter quote-provided priority fees, priced with current Jupiter SOL/USD.",
             "Rent reserve is reported separately and excluded from PnL because it is refundable capital, not a permanent fee.",
             "No entry is forced and positions without a fresh exit quote remain open and are not marked closed.",
         ],
