@@ -195,6 +195,19 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn('"live_trading_authorized": False', source)
         self.assertIn('"copy_policy_changed": False', source)
 
+    def test_scheduled_cycles_skip_duplicate_ci_and_scenario_work(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        tests = workflow.split("- name: Run scanner tests 10 times", 1)[1].split("\\n      - name:", 1)[0]
+        scenario = workflow.split("- name: Run isolated paper scenario lab", 1)[1].split("\\n      - name:", 1)[0]
+        expected = "if: github.event_name == 'pull_request' || github.event_name == 'push'"
+        self.assertIn(expected, tests)
+        self.assertIn(expected, scenario)
+
+    def test_cycle_summary_reports_the_isolated_paper_account(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        summary = workflow.split("- name: Write cycle summary", 1)[1]
+        self.assertIn('Path("paper_account/state.json")', summary)
+        self.assertNotIn('Path("state.json").read_text(encoding="utf-8")', summary)
     def test_pull_request_runs_cannot_block_the_main_paper_cycle(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         self.assertIn(
