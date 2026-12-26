@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from market_momentum_paper import (
     DEFAULT_CONFIG,
+    EXPLORATORY_CONFIG,
     discover_mints,
     evaluate_candidate,
     new_account,
@@ -61,6 +62,40 @@ class MarketMomentumPaperTests(unittest.TestCase):
         self.assertEqual(len(diagnostics["feeds"]), 4)
         self.assertEqual(len(diagnostics["search"]), len(SEARCH_TERMS))
         self.assertEqual(request.call_count, 4 + len(SEARCH_TERMS))
+
+
+    def test_strict_rank_floor_rejects_low_score_while_exploratory_profile_keeps_it_separate(self):
+        now_ms = 1_800_000_000_000
+        zect_like = pair(
+            "zect-like",
+            liquidity=26768,
+            volume_h1=7561,
+            m5=-2.51,
+            h1=5.68,
+            buys=8,
+            sells=6,
+            age_seconds=204753,
+            market_cap=76155,
+        )
+        self.assertTrue(evaluate_candidate(zect_like, now_ms=now_ms)["eligible"])
+        self.assertEqual(select_candidates([zect_like], now_ms=now_ms, config=DEFAULT_CONFIG), [])
+
+        exploratory_only = pair(
+            "exploratory-only",
+            liquidity=12000,
+            volume_h1=1800,
+            m5=-2,
+            h1=8,
+            buys=5,
+            sells=3,
+            age_seconds=1000,
+            market_cap=100000,
+        )
+        self.assertFalse(evaluate_candidate(exploratory_only, now_ms=now_ms)["eligible"])
+        selected = select_candidates(
+            [exploratory_only], now_ms=now_ms, config=EXPLORATORY_CONFIG
+        )
+        self.assertEqual([item["mint"] for item in selected], ["exploratory-only"])
 
     def test_candidate_requires_fresh_liquid_market_with_confirmed_buy_pressure(self):
         now_ms = 1_800_000_000_000
