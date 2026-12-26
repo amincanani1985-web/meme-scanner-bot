@@ -205,6 +205,15 @@ class WorkflowSafetyTests(unittest.TestCase):
         pre_monitor = workflow.split("- name: Monitor existing paper positions with 30-second gaps", 1)[1].split("\n      - name:", 1)[0]
         self.assertIn("for check in 1; do", pre_monitor)
 
+    def test_pr_smoke_tests_isolated_walk_forward_and_adaptive_learning_read_only(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        smoke = workflow.split("- name: Smoke-test isolated paper walk-forward and adaptive learning", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("strategy_backtest.py --observations paper_account/strategy_observations.csv", smoke)
+        self.assertIn("learn_agent.py --state paper_account/state.json --observations paper_account/strategy_observations.csv", smoke)
+        self.assertIn("shadow_learning.py --observations paper_account/shadow_observations.csv", smoke)
+        self.assertIn("shadow_path_backtest.py --paths paper_account/shadow_price_paths.jsonl", smoke)
+        self.assertIn('test "$before" = "$after"', smoke)
+        self.assertNotIn("--apply", smoke)
     def test_cycle_summary_reports_the_isolated_paper_account(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         summary = workflow.split("- name: Write cycle summary", 1)[1]
