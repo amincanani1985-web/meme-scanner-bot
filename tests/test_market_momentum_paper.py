@@ -414,5 +414,51 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertEqual(record["hold_seconds"], 30.0)
 
 
+    def test_quote_take_profit_closes_only_after_net_quote_crosses_target(self):
+        from market_momentum_paper import quote_exit_reason
+        config = {
+            "take_profit_pct": 0.10,
+            "stop_loss_pct": 6.0,
+            "take_profit_arm_pct": 8.0,
+            "trailing_stop_pct": 4.0,
+            "max_hold_seconds": 180.0,
+        }
+        position = {"entry_time": 100.0, "peak_minimum_pnl_pct": 0.12}
+        self.assertEqual(
+            quote_exit_reason(position, {"minimum_net_pnl_pct": 0.11}, 150.0, config),
+            "quote_based_take_profit",
+        )
+        self.assertIsNone(
+            quote_exit_reason(position, {"minimum_net_pnl_pct": 0.05}, 150.0, config)
+        )
+
+    def test_quote_entry_rejects_round_trip_cost_above_tighter_one_percent_limit(self):
+        from market_momentum_paper import open_quote_paper_position, USDC_MINT
+        class Quotes:
+            def __init__(self): self.calls = 0
+            def quote(self, input_mint, output_mint, amount):
+                self.calls += 1
+                if self.calls == 1:
+                    return {
+                        "input_mint": USDC_MINT, "output_mint": "TOKEN",
+                        "in_amount": 2_000_000, "out_amount": 500_000,
+                        "min_out_amount": 490_000, "price_impact_pct": -0.5,
+                        "fee_bps": 10,
+                    }
+                return {
+                    "input_mint": "TOKEN", "output_mint": USDC_MINT,
+                    "in_amount": 490_000, "out_amount": 1_970_000,
+                    "min_out_amount": 1_970_000, "price_impact_pct": -0.6,
+                    "fee_bps": 10,
+                }
+        account = new_account()
+        with self.assertRaisesRegex(ValueError, "round_trip_cost_exceeded"):
+            open_quote_paper_position(
+                account, {"mint": "TOKEN", "symbol": "T"}, Quotes(),
+                now=1_800_000_000, position_size_usd=2,
+            )
+        self.assertEqual(account["cash"], 1000.0)
+
+
 if __name__ == "__main__":
     unittest.main()
