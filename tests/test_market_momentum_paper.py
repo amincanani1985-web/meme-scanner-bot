@@ -312,5 +312,37 @@ class JupiterQuotePaperTests(unittest.TestCase):
         self.assertEqual(account["positions"], {})
 
 
+    def test_quote_entry_opens_only_after_both_entry_and_preflight_quotes_pass(self):
+        from market_momentum_paper import open_quote_paper_position, USDC_MINT
+        class Quotes:
+            def __init__(self): self.calls = 0
+            def quote(self, input_mint, output_mint, amount):
+                self.calls += 1
+                if self.calls == 1:
+                    return {
+                        "input_mint": USDC_MINT, "output_mint": "TOKEN",
+                        "in_amount": 2_000_000, "out_amount": 500_000,
+                        "min_out_amount": 490_000, "price_impact_pct": -0.5,
+                        "fee_bps": 10,
+                    }
+                return {
+                    "input_mint": "TOKEN", "output_mint": USDC_MINT,
+                    "in_amount": 490_000, "out_amount": 1_980_000,
+                    "min_out_amount": 1_980_000, "price_impact_pct": -0.6,
+                    "fee_bps": 10,
+                }
+        account = new_account()
+        client = Quotes()
+        position = open_quote_paper_position(
+            account, {"mint": "TOKEN", "symbol": "T"}, client,
+            now=1_800_000_000, position_size_usd=2,
+        )
+        self.assertEqual(client.calls, 2)
+        self.assertEqual(position["token_amount_raw"], 490_000)
+        self.assertAlmostEqual(position["preflight_round_trip"]["minimum_net_pnl_pct"], -1.0)
+        self.assertEqual(account["cash"], 998.0)
+        self.assertIn("TOKEN", account["positions"])
+
+
 if __name__ == "__main__":
     unittest.main()
