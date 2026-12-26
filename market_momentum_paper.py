@@ -92,7 +92,7 @@ MAX_ENTRY_PRICE_IMPACT_PCT = 1.5
 MAX_PREFLIGHT_ROUND_TRIP_LOSS_PCT = 0.5
 QUOTE_STOP_LOSS_PCT = 4.0
 QUOTE_TAKE_PROFIT_PCT = 0.10
-JUPITER_DISALLOWED_TAGS = {"stocks", "lst"}
+JUPITER_DISALLOWED_TAGS = {"stocks", "lst", "stable", "stablecoin"}
 
 
 def parse_jupiter_quote(
@@ -549,6 +549,13 @@ def run_quote_aware_probe(
     }
     collection["discovered_mints"] = int(collection.get("discovered_mints", 0)) + len(additional_mints)
     collection["pairs_received"] = int(collection.get("pairs_received", 0)) + len(jupiter_pairs)
+    category_exclusions = {}
+    for market_pair in pairs:
+        token_data = market_pair.get("jupiterToken") or {}
+        tags = {str(tag).lower() for tag in (token_data.get("tags") or [])} if isinstance(token_data, dict) else set()
+        for tag in tags & JUPITER_DISALLOWED_TAGS:
+            category_exclusions[tag] = category_exclusions.get(tag, 0) + 1
+    collection["jupiter_category_exclusions"] = category_exclusions
     quote_errors = []
     try:
         sol_price_usd = fetch_jupiter_sol_price(session, sleep=sleep, limiter=jupiter_limiter)
