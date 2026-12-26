@@ -104,7 +104,7 @@ jobs:
           set -euo pipefail
           for check in 1; do
             sleep 30
-            echo "Monitor-only check $check/2"
+            echo "Monitor-only check $check/1"
             python paper_position_monitor.py
           done
 
