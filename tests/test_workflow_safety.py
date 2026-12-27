@@ -87,6 +87,16 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertNotIn("fetch_memeswap_token_profile", live_open)
         self.assertNotIn("MEMESWAP_API_KEY", scanner_source)
 
+    def test_quote_aware_probe_runs_separate_strict_and_exploratory_ledgers(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        probe = workflow.split("  market-paper-probe:", 1)[1]
+        self.assertIn("--profile exploratory", probe)
+        self.assertIn("--profile strict", probe)
+        self.assertIn("--state-path /tmp/market-momentum-strict-state.json", probe)
+        self.assertIn("--output /tmp/market-momentum-strict-report.json", probe)
+        self.assertIn("/tmp/market-momentum-strict-state.json", probe)
+        self.assertIn("/tmp/market-momentum-strict-report.json", probe)
+
     def test_existing_and_new_paper_positions_are_monitored_in_the_same_cycle(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         initial = workflow.index("- name: Monitor existing paper positions with 30-second gaps")
