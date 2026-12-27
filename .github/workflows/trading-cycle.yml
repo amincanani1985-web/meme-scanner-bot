@@ -471,7 +471,6 @@ jobs:
           PY
 
       - name: Backtest sampled shadow exit paths (research only)
-        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -498,6 +497,14 @@ jobs:
           if report.get("status") != "validated_profitable_out_of_sample":
               print("- **NOT VALIDATED:** no exit rule has passed the complete net-profitable holdout gates.")
           PY
+
+      - name: Upload historical quote-path backtest report (PR research)
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-quote-path-backtest
+          path: /tmp/shadow-path-backtest-report.json
+          if-no-files-found: warn
 
       - name: Commit updated state
         if: github.event_name != 'pull_request'
