@@ -80,7 +80,7 @@ env:
 jobs:
   run-cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - name: Checkout repo
         uses: actions/checkout@v5
@@ -353,18 +353,25 @@ jobs:
           print("[PAPER ACCOUNT] " + json.dumps(result, sort_keys=True))
           PY
 
-      - name: Monitor newly opened paper positions immediately
+      - name: Monitor newly opened paper positions through the full shadow horizon
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
-          # Reallocate the monitor budget to the freshly opened positions:
-          # the pre-scan pass is shorter, while new entries get 4 minutes of
-          # real quotes sampled every 30 seconds before the cycle finishes.
-          for check in 1 2 3 4 5 6 7 8; do
+          # Shadow paths need 15 minutes of real observations at 30-second gaps.
+          # Keep sampling after the benchmark exit so alternate exit rules can
+          # be replayed on the same observed path. Stop early only when all
+          # paper positions and quote-capture paths have been finalized.
+          for check in $(seq 1 30); do
             sleep 30
-            echo "Immediate post-entry check $check/8"
-            python paper_position_monitor.py
+            echo "Immediate post-entry check $check/30"
+            monitor_json="$(python paper_position_monitor.py | tail -n 1)"
+            printf '%s\n' "$monitor_json"
+            active_paths="$(python -c 'import json,sys; d=json.load(sys.stdin); print(int(d.get("open_positions", 0) or 0) + int(d.get("shadow_positions", 0) or 0) + int(d.get("whale_capture_active_paths", 0) or 0))' <<< "$monitor_json")"
+            if [ "$active_paths" -eq 0 ]; then
+              echo "No active paper positions or quote-capture paths remain; ending monitor window."
+              break
+            fi
           done
 
       # Recompute after entry and immediate monitoring so the dashboard includes outcomes closed in this same cycle.
