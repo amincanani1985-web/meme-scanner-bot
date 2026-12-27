@@ -652,7 +652,7 @@ jobs:
   market-paper-probe:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - name: Checkout pull request
         uses: actions/checkout@v5
@@ -674,9 +674,9 @@ jobs:
         run: |
           set -euo pipefail
           python market_momentum_paper.py \
-            --duration-seconds 180 \
+            --duration-seconds 900 \
             --poll-seconds 20 \
-            --max-positions 3 \
+            --max-positions 8 \
             --profile exploratory \
             --position-size-usd 2 \
             --quote-aware \
