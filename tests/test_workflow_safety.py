@@ -87,24 +87,37 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertNotIn("fetch_memeswap_token_profile", live_open)
         self.assertNotIn("MEMESWAP_API_KEY", scanner_source)
 
+    def test_quote_aware_probe_runs_separate_strict_and_exploratory_ledgers(self):
+        workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
+        probe = workflow.split("  market-paper-probe:", 1)[1]
+        self.assertIn("--profile exploratory", probe)
+        self.assertIn("--profile strict", probe)
+        self.assertIn("--state-path /tmp/market-momentum-strict-state.json", probe)
+        self.assertIn("--output /tmp/market-momentum-strict-report.json", probe)
+        self.assertIn("/tmp/market-momentum-strict-state.json", probe)
+        self.assertIn("/tmp/market-momentum-strict-report.json", probe)
+
     def test_existing_and_new_paper_positions_are_monitored_in_the_same_cycle(self):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         initial = workflow.index("- name: Monitor existing paper positions with 30-second gaps")
         scan = workflow.index("- name: Run one discovery and entry cycle")
-        post_entry = workflow.index("- name: Monitor newly opened paper positions immediately")
+        post_entry = workflow.index("- name: Monitor newly opened paper positions through the full shadow horizon")
         refresh = workflow.index("- name: Refresh learning reports after the latest outcomes")
         self.assertLess(initial, workflow.index("- name: Run scanner tests 10 times"))
         self.assertLess(initial, scan)
         self.assertLess(scan, post_entry)
         self.assertLess(post_entry, refresh)
-        # Shift monitoring time from before candidate discovery to the fresh
-        # positions opened by that discovery. This keeps the total polling
-        # budget nearly constant but reduces the first unobserved entry gap.
+        # Keep collecting observed quotes for the full 15-minute shadow horizon.
+        # Exit early only after paper positions and quote-capture paths are gone.
         self.assertIn("for check in 1 2; do", workflow)
         self.assertIn('Monitor-only check $check/2', workflow)
-        self.assertIn("for check in 1 2 3 4 5 6 7 8; do", workflow)
-        self.assertIn('Immediate post-entry check $check/8', workflow)
-        self.assertNotIn("for check in 1 2 3 4 5 6; do", workflow)
+        self.assertIn("for check in $(seq 1 30); do", workflow)
+        self.assertIn('Immediate post-entry check $check/30', workflow)
+        self.assertIn('active_paths="$(python -c', workflow)
+        self.assertIn('d.get("shadow_positions", 0)', workflow)
+        self.assertIn('d.get("whale_capture_active_paths", 0)', workflow)
+        self.assertIn('if [ "$active_paths" -eq 0 ]; then', workflow)
+        self.assertNotIn("for check in 1 2 3 4 5 6 7 8; do", workflow)
         self.assertIn("python paper_position_monitor.py", workflow)
         self.assertIn("sleep 30", workflow)
         self.assertNotIn("for cycle in 1 2 3", workflow)

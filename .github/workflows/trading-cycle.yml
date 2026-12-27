@@ -18,6 +18,7 @@ on:
       - "whale_research.py"
       - "whale_behavior_lab.py"
       - "market_data_connectors.py"
+      - "market_momentum_paper.py"
       - "whale_follow_backtest.py"
       - "whale_shadow_capture.py"
       - "dashboard/index.html"
@@ -40,6 +41,7 @@ on:
       - "whale_research.py"
       - "whale_behavior_lab.py"
       - "market_data_connectors.py"
+      - "market_momentum_paper.py"
       - "whale_follow_backtest.py"
       - "whale_shadow_capture.py"
       - "dashboard/index.html"
@@ -78,7 +80,7 @@ env:
 jobs:
   run-cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - name: Checkout repo
         uses: actions/checkout@v5
@@ -95,7 +97,7 @@ jobs:
         run: pip install requests
 
       - name: Validate Python syntax
-        run: python -m py_compile memeswap_research.py tests/test_memeswap_research.py meme_scanner_cycle.py paper_worker.py tests/test_paper_worker.py whale_copy_paper.py paper_scenario_lab.py paper_position_monitor.py whale_monitor.py learn_agent.py strategy_backtest.py shadow_path_backtest.py scanner_simulator.py tests/test_scanner_simulator.py tests/test_scanner_logic.py tests/test_adaptive.py tests/test_whale_monitor.py tests/test_paper_position_monitor.py tests/test_workflow_safety.py tests/test_whale_copy_paper.py tests/test_shadow_path_backtest.py shadow_learning.py tests/test_shadow_learning.py whale_research.py tests/test_whale_research.py whale_behavior_lab.py tests/test_whale_behavior_lab.py market_data_connectors.py tests/test_market_data_connectors.py whale_follow_backtest.py tests/test_whale_follow_backtest.py whale_shadow_capture.py tests/test_whale_shadow_capture.py
+        run: python -m py_compile memeswap_research.py tests/test_memeswap_research.py meme_scanner_cycle.py paper_worker.py tests/test_paper_worker.py whale_copy_paper.py paper_scenario_lab.py paper_position_monitor.py whale_monitor.py learn_agent.py strategy_backtest.py shadow_path_backtest.py scanner_simulator.py tests/test_scanner_simulator.py tests/test_scanner_logic.py tests/test_adaptive.py tests/test_whale_monitor.py tests/test_paper_position_monitor.py tests/test_workflow_safety.py tests/test_whale_copy_paper.py tests/test_shadow_path_backtest.py shadow_learning.py tests/test_shadow_learning.py whale_research.py tests/test_whale_research.py whale_behavior_lab.py tests/test_whale_behavior_lab.py market_data_connectors.py market_momentum_paper.py tests/test_market_data_connectors.py whale_follow_backtest.py tests/test_whale_follow_backtest.py whale_shadow_capture.py tests/test_whale_shadow_capture.py
 
       - name: Monitor existing paper positions with 30-second gaps
         if: github.event_name != 'pull_request'
@@ -351,18 +353,25 @@ jobs:
           print("[PAPER ACCOUNT] " + json.dumps(result, sort_keys=True))
           PY
 
-      - name: Monitor newly opened paper positions immediately
+      - name: Monitor newly opened paper positions through the full shadow horizon
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
-          # Reallocate the monitor budget to the freshly opened positions:
-          # the pre-scan pass is shorter, while new entries get 4 minutes of
-          # real quotes sampled every 30 seconds before the cycle finishes.
-          for check in 1 2 3 4 5 6 7 8; do
+          # Shadow paths need 15 minutes of real observations at 30-second gaps.
+          # Keep sampling after the benchmark exit so alternate exit rules can
+          # be replayed on the same observed path. Stop early only when all
+          # paper positions and quote-capture paths have been finalized.
+          for check in $(seq 1 30); do
             sleep 30
-            echo "Immediate post-entry check $check/8"
-            python paper_position_monitor.py
+            echo "Immediate post-entry check $check/30"
+            monitor_json="$(python paper_position_monitor.py | tail -n 1)"
+            printf '%s\n' "$monitor_json"
+            active_paths="$(python -c 'import json,sys; d=json.load(sys.stdin); print(int(d.get("open_positions", 0) or 0) + int(d.get("shadow_positions", 0) or 0) + int(d.get("whale_capture_active_paths", 0) or 0))' <<< "$monitor_json")"
+            if [ "$active_paths" -eq 0 ]; then
+              echo "No active paper positions or quote-capture paths remain; ending monitor window."
+              break
+            fi
           done
 
       # Recompute after entry and immediate monitoring so the dashboard includes outcomes closed in this same cycle.
@@ -469,7 +478,6 @@ jobs:
           PY
 
       - name: Backtest sampled shadow exit paths (research only)
-        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -496,6 +504,14 @@ jobs:
           if report.get("status") != "validated_profitable_out_of_sample":
               print("- **NOT VALIDATED:** no exit rule has passed the complete net-profitable holdout gates.")
           PY
+
+      - name: Upload historical quote-path backtest report (PR research)
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-quote-path-backtest
+          path: /tmp/shadow-path-backtest-report.json
+          if-no-files-found: warn
 
       - name: Commit updated state
         if: github.event_name != 'pull_request'
@@ -632,3 +648,90 @@ jobs:
       - name: Deploy latest dashboard artifact
         id: deployment
         uses: actions/deploy-pages@v5
+
+  market-paper-probe:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install public-data client
+        run: pip install requests
+
+      - name: Verify isolated paper engine
+        run: python -m unittest discover -s tests -p 'test_market_momentum_paper.py' -v
+
+      - name: Run independent repeatability paper sample
+        run: |
+          set -euo pipefail
+          python market_momentum_paper.py \
+            --duration-seconds 900 \
+            --poll-seconds 20 \
+            --max-positions 8 \
+            --profile exploratory \
+            --position-size-usd 2 \
+            --quote-aware \
+            --state-path /tmp/market-momentum-paper-state.json \
+            --output /tmp/market-momentum-paper-report.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/market-momentum-paper-report.json").read_text(encoding="utf-8"))
+          print("## Independent market-momentum paper probe")
+          print(f"- Profile: {report.get('profile', 'strict')}")
+          print(f"- Status: {report.get('status')}")
+          print(f"- Data: {report.get('data_sources', report.get('data_source'))}")
+          print(f"- Wallet or transaction used: {report.get('wallet_or_transaction_used', False)}")
+          print(f"- Discovered mints / pairs / qualified candidates: {report.get('collection', {}).get('discovered_mints', 0)} / {report.get('collection', {}).get('pairs_received', 0)} / {len(report.get('qualified_candidates', []))}")
+          print(f"- Opened / closed / still open: {len(report.get('opened_positions', []))} / {report.get('closed_trade_count', 0)} / {len(report.get('open_positions', []))}")
+          print(f"- Wins / losses: {report.get('win_count', 0)} / {report.get('loss_count', 0)}")
+          print(f"- Conservative net paper PnL (Jupiter minimum-output thresholds): ${report.get('net_pnl_usd', 0):+.6f}")
+          print(f"- Quote failures / candidate rejections: {len(report.get('quote_errors', []))} / {len(report.get('candidate_rejections', []))}")
+          print("- This is a short exploratory sample, not a validated strategy or a live trade.")
+          PY
+
+      - name: Run independent strict-profile paper sample
+        run: |
+          set -euo pipefail
+          python market_momentum_paper.py \
+            --duration-seconds 180 \
+            --poll-seconds 20 \
+            --max-positions 3 \
+            --profile strict \
+            --position-size-usd 2 \
+            --quote-aware \
+            --state-path /tmp/market-momentum-strict-state.json \
+            --output /tmp/market-momentum-strict-report.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/market-momentum-strict-report.json").read_text(encoding="utf-8"))
+          print("## Independent strict-profile market-momentum paper probe")
+          print(f"- Status: {report.get('status')}")
+          print(f"- Qualified candidates / opened / closed: {len(report.get('qualified_candidates', []))} / {len(report.get('opened_positions', []))} / {report.get('closed_trade_count', 0)}")
+          print(f"- Wins / losses: {report.get('win_count', 0)} / {report.get('loss_count', 0)}")
+          print(f"- Conservative net paper PnL: ${report.get('net_pnl_usd', 0):+.6f}")
+          print(f"- Quote failures: {len(report.get('quote_errors', []))}")
+          print("- Strict and exploratory scenarios use separate isolated ledgers.")
+          PY
+
+      - name: Upload paper ledger and market report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-momentum-paper-probes
+          path: |
+            /tmp/market-momentum-paper-state.json
+            /tmp/market-momentum-paper-report.json
+            /tmp/market-momentum-strict-state.json
+            /tmp/market-momentum-strict-report.json
+          if-no-files-found: warn
