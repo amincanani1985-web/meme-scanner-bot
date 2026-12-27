@@ -91,7 +91,7 @@ class WorkflowSafetyTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/trading-cycle.yml").read_text(encoding="utf-8")
         initial = workflow.index("- name: Monitor existing paper positions with 30-second gaps")
         scan = workflow.index("- name: Run one discovery and entry cycle")
-        post_entry = workflow.index("- name: Monitor newly opened paper positions immediately")
+        post_entry = workflow.index("- name: Monitor newly opened paper positions through the full shadow horizon")
         refresh = workflow.index("- name: Refresh learning reports after the latest outcomes")
         self.assertLess(initial, workflow.index("- name: Run scanner tests 10 times"))
         self.assertLess(initial, scan)
