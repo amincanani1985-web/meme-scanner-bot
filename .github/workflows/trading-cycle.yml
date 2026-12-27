@@ -652,7 +652,7 @@ jobs:
   market-paper-probe:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - name: Checkout pull request
         uses: actions/checkout@v5
@@ -699,12 +699,39 @@ jobs:
           print("- This is a short exploratory sample, not a validated strategy or a live trade.")
           PY
 
+      - name: Run independent strict-profile paper sample
+        run: |
+          set -euo pipefail
+          python market_momentum_paper.py \
+            --duration-seconds 180 \
+            --poll-seconds 20 \
+            --max-positions 3 \
+            --profile strict \
+            --position-size-usd 2 \
+            --quote-aware \
+            --state-path /tmp/market-momentum-strict-state.json \
+            --output /tmp/market-momentum-strict-report.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/market-momentum-strict-report.json").read_text(encoding="utf-8"))
+          print("## Independent strict-profile market-momentum paper probe")
+          print(f"- Status: {report.get('status')}")
+          print(f"- Qualified candidates / opened / closed: {len(report.get('qualified_candidates', []))} / {len(report.get('opened_positions', []))} / {report.get('closed_trade_count', 0)}")
+          print(f"- Wins / losses: {report.get('win_count', 0)} / {report.get('loss_count', 0)}")
+          print(f"- Conservative net paper PnL: ${report.get('net_pnl_usd', 0):+.6f}")
+          print(f"- Quote failures: {len(report.get('quote_errors', []))}")
+          print("- Strict and exploratory scenarios use separate isolated ledgers.")
+          PY
+
       - name: Upload paper ledger and market report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: market-momentum-paper-probe
+          name: market-momentum-paper-probes
           path: |
             /tmp/market-momentum-paper-state.json
             /tmp/market-momentum-paper-report.json
+            /tmp/market-momentum-strict-state.json
+            /tmp/market-momentum-strict-report.json
           if-no-files-found: warn
